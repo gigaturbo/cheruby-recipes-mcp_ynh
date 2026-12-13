@@ -1,0 +1,66 @@
+# The project's checks, run and tracked by
+# ~/.claude/skills/testing/tools/checks.py (see its docstring).
+# Tier 1 runs before each commit, tier 2 before each push, tier 3 after each
+# install or upgrade on the server, tier 4 by hand from the skill's recipe.
+# A check is due when a file it covers changes, comments aside.
+
+# Tier 1: no build, no network, no install.
+
+[check.pinned]
+tier = 1
+# The skill's copies live outside the repository: a change there is not seen
+# until this runs again, so run it whenever the skill moves too.
+run = "python3 -I tests/check_pinned.py"
+covers = ["app/move.py", "app/mcp-tools.json"]
+
+[check.scripts]
+tier = 1
+run = "set -e; for f in scripts/* conf/cheruby-recipes-mcp; do bash -n \"$f\"; done; echo every script parses; python3 -I tests/check_trace.py"
+covers = ["scripts/*", "conf/cheruby-recipes-mcp", "tests/check_trace.py"]
+
+[check.units]
+tier = 1
+run = "python3 -I tests/check_units.py"
+covers = ["conf/*.service"]
+
+# Tier 2: the server on loopback, against stand-ins.
+
+[check.offline]
+tier = 2
+run = "python3 -I tests/check_server.py"
+covers = ["app/*.py", "app/mcp-tools.json"]
+
+# Tier 3: the installed app, read-only.
+
+[check.installed]
+tier = 3
+run = "python3 -I tests/live/installed.py"
+covers = ["installed:/etc/systemd/system/cheruby-recipes-mcp.service",
+          "installed:/etc/nftables.d/cheruby-recipes-mcp.conf",
+          "installed:/usr/local/bin/cheruby-recipes-mcp",
+          "app/*.py", "conf/*", "manifest.toml", "scripts/*", "config_panel.toml", "tests/check_server.py"]
+
+# Adds a test recipe to the live Tandoor and deletes it: see the script.
+[check.live-tandoor]
+tier = 3
+disruptive = true
+run = "python3 -I tests/live/tandoor.py"
+covers = ["installed:/var/www/cheruby-recipes-mcp/app/tandoor.py",
+          "installed:/var/www/cheruby-recipes-mcp/app/move.py",
+          "app/tandoor.py", "app/move.py", "tests/check_server.py", "tests/live/installed.py"]
+
+# Makes a temporary Whoopy key and deletes it: see the script.
+[check.gateway]
+tier = 3
+disruptive = true
+run = "python3 -I tests/live/gateway.py"
+covers = ["installed:/var/www/cheruby-recipes-mcp/app/server.py",
+          "app/server.py", "app/mcp-tools.json", "scripts/_common.sh"]
+
+# Tier 4: by hand, from the recipe of the same id in cheruby-recipes-mcp-kb.
+# Record a pass with: checks.py pass <name> "<result line>"
+
+[check.clients]
+tier = 4
+id = "T-M-4"
+covers = ["app/mcp-tools.json", "app/move.py", "app/tandoor.py"]
