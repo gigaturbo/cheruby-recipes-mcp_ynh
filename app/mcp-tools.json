@@ -1,0 +1,42 @@
+[
+  {"type": "function", "function": {
+    "name": "find_recipes",
+    "description": "Cherche des pages de recettes sur le web. Par requête, jusqu'à six pages avec note, avis, temps total, nombre d'ingrédients, photo, ingrédients et URL. Une requête par recette voulue.",
+    "parameters": {"type": "object", "properties": {
+      "queries": {"type": "array", "items": {"type": "string"}, "description": "Les requêtes, une par recette voulue"}},
+      "required": ["queries"]}}},
+  {"type": "function", "function": {
+    "name": "read_page",
+    "description": "Le texte d'une page de recette, un bloc par ligne, sans les commentaires des lecteurs. En tête, sa photo (ou « aucune »), puis les portions et les ingrédients de ses données.",
+    "parameters": {"type": "object", "properties": {
+      "url": {"type": "string", "description": "L'URL de la page"}},
+      "required": ["url"]}}},
+  {"type": "function", "function": {
+    "name": "pick_recipes",
+    "description": "Retient ces pages pour en écrire les recettes : le texte de chacune sous une ligne ## <url>.",
+    "parameters": {"type": "object", "properties": {
+      "urls": {"type": "array", "items": {"type": "string"}, "description": "Les URL retenues"}},
+      "required": ["urls"]}}},
+  {"type": "function", "function": {
+    "name": "add_recipe",
+    "description": "Ajoute à Tandoor chaque recette, au format compact du skill tandoor-recipe. Sa photo est celle de la page, ou l'URL de son champ \"image\" quand la page n'en a pas. Une entrée {\"skip\": raison} dit pourquoi rien n'est ajouté ; {\"choose\": [titres], \"cut\": [titres]} demande quelles recettes d'une photo ajouter.",
+    "parameters": {"type": "object", "properties": {
+      "recipes": {"type": "array", "items": {"type": "object"}, "description": "Les recettes à ajouter"}},
+      "required": ["recipes"]}}},
+  {"type": "function", "function": {
+    "name": "search_recipes",
+    "description": "Cherche parmi les recettes déjà dans Tandoor : leur id, nom et mots-clés.",
+    "parameters": {"type": "object", "properties": {
+      "query": {"type": "string", "description": "Le plat ou les mots cherchés"}},
+      "required": ["query"]}}},
+  {"type": "function", "function": {
+    "name": "get_recipe",
+    "description": "Une recette de Tandoor au format compact du skill tandoor-recipe.",
+    "parameters": {"type": "object", "properties": {
+      "id": {"type": "integer", "description": "L'id de la recette dans Tandoor"}},
+      "required": ["id"]}}},
+  {"type": "function", "function": {
+    "name": "list_keywords",
+    "description": "Les mots-clés de Tandoor.",
+    "parameters": {"type": "object", "properties": {}}}}
+]
