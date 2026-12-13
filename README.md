@@ -61,6 +61,10 @@ The tools themselves are for an AI agent, through the gateway.
 
 ## Documentation
 
+- [After the install](doc/POST_INSTALL.md): from the install to a first
+  search through the gateway
+- [Administration](doc/ADMIN.md): the settings, the everyday commands, the
+  files
 - [MCP tools](doc/mcp.md): connecting, the seven tools, their arguments and
   limits
 - [Commands](doc/commands.md): every `cheruby-recipes-mcp` command

@@ -9,3 +9,4 @@
 - [x] **FEAT** a token of its own for the gateway and one for Tandoor, each renewed from the config panel
 - [x] **FEAT** `cheruby-recipes-mcp status` and `token [--new]`
 - [x] **PKG** a sandboxed service that reaches on this server only DNS and Tandoor
+- [x] **DOC** the steps after the install, and a short manual on the app's page in the webadmin

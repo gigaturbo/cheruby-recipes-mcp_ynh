@@ -28,7 +28,9 @@ constraints and the check recipes are in the `cheruby-recipes-mcp-kb` skill.
 - `config_panel.toml`, `scripts/config`: the MCP token, the Tandoor user,
   and a New token button for each.
 - `doc/mcp.md`: the tools, their arguments and how to connect.
-  `doc/commands.md`: the command line.
+  `doc/commands.md`: the command line. `doc/DESCRIPTION.md`,
+  `POST_INSTALL.md` and `ADMIN.md`, which YunoHost shows itself, filled in
+  with the app's settings: never a secret setting's placeholder.
 - `manifest.toml`, `scripts/`: packaging format 2, helpers 2.1. Shared steps
   in `scripts/_common.sh`.
 - `tests/checks.toml`: every check, its tier and the files it covers.
