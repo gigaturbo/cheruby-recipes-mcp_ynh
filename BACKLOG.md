@@ -16,82 +16,31 @@ Nothing open.
 
 ## Features
 
-### F-M-1 · a Tandoor recipe tool server behind `/mcp/tandoor`
-
-`todo` `large` `filed 2026-11-06`
-
-Agents on local models (Hermes Agent, Open WebUI) cannot search, read or add
-Tandoor recipes. LiteLLM's built-in OpenAPI-to-MCP route cannot do it: it sends
-JSON bodies only, so no photo, and leaves body `$ref`s unresolved.
-
-**Do:** this app, not part of Whoopy (decided 2026-11-07: one app per MCP
-server). A loopback tool server in Python, with its own root-600 env holding the Tandoor token and a
-shared secret. Outbound HTTPS to the internet (decided 2026-11-09): the
-photo download of `pack` needs it already. A URL resolving to loopback, the
-LAN or link-local is refused, rechecked after each redirect, as
-`cheruby-search-mcp` does. Seven tools, named and described as the
-`tandoor-recipe` skill's `references/mcp-tools.json`, which the recipe-tuner
-model is trained on:
-
-- **On Tandoor:** `search_recipes`, `get_recipe`, `list_keywords`, and
-  `add_recipe` taking the skill's compact format, packing it as the skill's
-  `pack` does, then setting the photo with a multipart
-  `PUT /api/recipe/{id}/image/`.
-- **On the web:** `find_recipes`, `read_page`, `pick_recipes`, the skill's
-  `search`, `read` and `pick` moves.
-
-The skill's `scripts/move.py` is the code for all of them but the Tandoor
-calls: ported and kept in step, or imported from a pinned copy, so its output
-stays what the model was trained on. Calls to Tandoor on loopback carry its
-domain as `Host`. Whoopy does not know it: this server is added there as a
-database MCP server `tandoor` (the MCP Servers tab of Whoopy's page, or
-LiteLLM's admin page), over `http`, Bearer auth, every key. Install, upgrade
-and anything written to the live Tandoor need the author's go-ahead.
-
 ### F-M-2 · update a recipe, the shopping list and the meal plan
 
-`todo` `medium` `filed 2026-11-06` `needs: F-M-1`
+`todo` `medium` `filed 2026-11-06`
 
-The first Tandoor tool server only searches, reads and adds recipes.
+The first Tandoor tool server only searches, reads and adds recipes. A new
+tool is a new prompt: it is trained in recipe-tuner first, then added to
+the `tandoor-recipe` skill's `mcp-tools.json` and copied here.
 
 ## Tests
 
-### T-M-1 · the compact format packs to Tandoor's JSON
-
-`todo` `spec` `filed 2026-11-06` `needs: F-M-1`
-
-**Do:** convert the tiramisu from the `tandoor-recipe` skill's `SKILL.md`
-offline. **Pass:** the missing amount, the single unnumbered action, the
-"Variantes" step and water with `ignore_shopping` come out as the skill's
-`pack` makes them.
-
-### T-M-2 · the tool server against the live Tandoor
-
-`todo` `playtest` `filed 2026-11-06` `needs: F-M-1`
-
-**Do:** after asking, run the server by hand with a token the author gives;
-search, read, then add one test recipe with a photo URL and delete it.
-**Pass:** the recipe and its photo show on its Tandoor page.
-
-### T-M-3 · `/mcp/tandoor` through Whoopy after an upgrade
-
-`todo` `playtest` `filed 2026-11-06` `needs: F-M-1`
-
-**Do:** after asking to upgrade, call `/mcp/tandoor` without a token, with a
-Whoopy token, and the tool server directly without the shared secret.
-**Pass:** 401 without a token and no portal redirect; with one, four tools
-listed and a search works; the bare call refused; no wake packet in
-`journalctl -u whoopy`.
-
 ### T-M-4 · local-model clients add a recipe from a URL
 
-`todo` `playtest` `filed 2026-11-06` `needs: T-M-3`
+`todo` `playtest` `filed 2026-11-06`
 
-**Do:** with `ollama/gemma4-12b-ud-64k`, have Hermes Agent and Open WebUI
-0.11.3 (External Tools, Streamable HTTP) each add one recipe from a URL.
-**Pass:** both succeed; record how each passes the Whoopy token and how close
-the result is to the house rules.
+Waits on the tuned model (recipe-tuner F-M-2), imported in Ollama.
+
+**Do:** with the tuned model, have Hermes Agent and Open WebUI 0.11.3
+(External Tools, Streamable HTTP, Whoopy's `/mcp/tandoor`) each add one
+recipe from a URL, then one from a dish name. **Pass:** both succeed; record
+how each passes the Whoopy token and how close the result is to the house
+rules. Delete the recipes after.
 
 ## Closed
 
-Nothing closed.
+- `T-M-3` done 2026-12-13 · automated as the check `gateway`: through Whoopy, no key gets 401, a key lists the seven tools as `tandoor-<tool>` with the trained descriptions, a search reaches Tandoor, no wake
+- `T-M-2` done 2026-12-13 · automated as the check `live-tandoor`: a test recipe added with a photo from Wikimedia through two redirects in 2 s, read back, found, its import keyword and new foods deleted with it
+- `T-M-1` done 2026-12-13 · automated as the check `offline`: the server against a stand-in Tandoor, the recipe in the zip it imports equal to the skill's `native()` of the answer
+- `F-M-1` closed 2026-12-13 · the seven tools on 0.1.0~ynh1, at Whoopy's `/mcp/tandoor` for every key; Python standard library with pinned copies of the skill's `move.py` and `mcp-tools.json`; `add_recipe` through Tandoor's own import of the skill's zip, not the recipe API (one code path with the hand upload, photo included); fetches IPv4 only, as IPv6 attempts hung 30 s each in the sandbox
