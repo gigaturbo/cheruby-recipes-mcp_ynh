@@ -1,0 +1,19 @@
+#!/bin/bash
+
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+recipes_tandoor
+
+ynh_script_progression "Restoring the tool server..."
+ynh_restore "$install_dir/app"
+ynh_config_add --template="cheruby-recipes-mcp" --destination="/usr/local/bin/$app"
+chmod 755 "/usr/local/bin/$app"
+
+ynh_script_progression "Restoring configuration files..."
+recipes_configure
+
+ynh_script_progression "Starting the tool server..."
+recipes_start
+
+ynh_script_progression "Restoration completed for $app"

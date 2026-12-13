@@ -1,0 +1,39 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/config_panel.v1.schema.json
+
+version = "1.0"
+
+[main]
+name = "Cheruby Recipes"
+
+    # Its own section: a section holding a button runs actions and saves nothing.
+    [main.mcp]
+    name = "MCP token"
+    help = "The token MCP clients present, with the address shown under it. Give both to the apps that use the tools, such as the AI gateway on this server."
+
+        # Read by ynh_app_config_show with the trace off, never by a traced getter.
+        [main.mcp.mcp_token]
+        ask = "Token"
+        type = "string"
+        readonly = true
+        redact = true
+        bind = "null"
+
+        [main.mcp.new_token]
+        ask = "New token"
+        type = "button"
+        style = "warning"
+        help = "Makes another token and restarts the tool server. The old one stops working: give the new one to the apps that use the tools."
+
+    [main.tandoor]
+    name = "Tandoor"
+    help = "The tool server reads and adds recipes as this Tandoor user, with an API token of its own."
+
+        [main.tandoor.tandoor_user]
+        ask = "Tandoor user"
+        type = "string"
+        readonly = true
+
+        [main.tandoor.new_tandoor_token]
+        ask = "New Tandoor token"
+        type = "button"
+        help = "Makes another Tandoor token for this user, deletes the old one from Tandoor and restarts the tool server. Nothing to paste anywhere."

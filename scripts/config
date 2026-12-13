@@ -1,0 +1,33 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_app_config_show() {
+    _ynh_app_config_show
+    set +o xtrace
+    ynh_return "mcp_token:"
+    ynh_return "  value: '$(ynh_app_setting_get --key=mcp_token)'"
+    ynh_return "  help: 'MCP address: http://127.0.0.1:$port/mcp'"
+    set -o xtrace
+}
+
+run__new_token() {
+    recipes_tandoor
+    set +o xtrace
+    ynh_app_setting_set --key=mcp_token --value="$(ynh_string_random --length=48)"
+    set -o xtrace
+    recipes_configure
+    recipes_start
+    ynh_print_info "A new token is in the panel: the old one no longer works. Paste it into Whoopy's MCP server tandoor."
+}
+
+run__new_tandoor_token() {
+    recipes_tandoor
+    recipes_new_tandoor_token
+    recipes_configure
+    recipes_start
+    ynh_print_info "The tool server holds a new Tandoor token for $tandoor_user; the old one is deleted from Tandoor."
+}
+
+ynh_app_config_run "$1"

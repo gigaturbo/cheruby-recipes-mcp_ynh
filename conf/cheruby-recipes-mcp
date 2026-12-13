@@ -1,0 +1,3 @@
+#!/bin/sh
+# The cheruby-recipes-mcp command: the tool server and its command line, in Python.
+exec /usr/bin/python3 -I __INSTALL_DIR__/app/cli.py "$@"

@@ -1,0 +1,61 @@
+[Unit]
+Description=Cheruby Recipes: Tandoor and web recipes as MCP tools (__APP__)
+After=network-online.target tandoor.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+# Tokens and ports. Root 600, read before privileges drop.
+EnvironmentFile=__INSTALL_DIR__/recipes.env
+ExecStart=/usr/bin/python3 -I __INSTALL_DIR__/app/cli.py serve
+
+MemoryMax=384M
+TasksMax=64
+
+# Private networks and all of IPv6, `::1` included (a LAN device's IPv6
+# address is global), are refused both ways, behind net.py's own checks.
+# IPv4 loopback stays open, as no range above covers it: the AI gateway,
+# Tandoor and the DNS resolver are all on this machine. The app's nftables
+# table keeps it to DNS and Tandoor.
+IPAddressDeny=0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3 ::/0
+# No AF_UNIX: no socket path under /run can be reached.
+RestrictAddressFamilies=AF_INET AF_INET6
+
+# It reads its own code and nothing else of the other apps: recipes.env is
+# read by systemd before the sandbox is set up.
+ProtectSystem=strict
+ProtectHome=tmpfs
+TemporaryFileSystem=/var/www:ro
+BindReadOnlyPaths=__INSTALL_DIR__/app
+InaccessiblePaths=-/var/lib -/var/log -/var/cache -/mnt -/media -/srv -/snapshots
+
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

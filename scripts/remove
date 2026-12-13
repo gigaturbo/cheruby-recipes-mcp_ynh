@@ -1,0 +1,22 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+if ynh_hide_warnings yunohost service status "$app" >/dev/null; then
+    yunohost service remove "$app"
+fi
+ynh_config_remove_systemd
+rm -f "/usr/local/bin/$app"
+# The loopback table: the file for the next boot, the table for now.
+ynh_safe_rm "/etc/nftables.d/$app.conf"
+nft delete table inet "$app" 2>/dev/null || true
+
+# The token this app held in Tandoor goes with it.
+tandoor_dir=$(ynh_app_setting_get --app=tandoor --key=install_dir 2>/dev/null || true)
+recipes_drop_tandoor_token
+
+# The install dir and the user go with the manifest's resources; the tokens
+# are in the app settings, which go too.
+
+ynh_script_progression "Removal of $app completed"
