@@ -69,8 +69,8 @@ python3 ~/.claude/skills/testing/tools/checks.py pass <check> "<result line>"
 ```
 
 On Windows, run them from WSL. Tier 3 needs passwordless sudo, Tandoor and
-Whoopy. `pinned` needs `~/.claude/skills/tandoor-recipe`: run it whenever
-the skill moves too.
+Whoopy. `pinned` needs `~/.claude/skills/tandoor-recipe`, and a change
+there makes it due.
 
 Install and upgrade from the repository root:
 `sudo yunohost app upgrade cheruby-recipes-mcp -f ./`.

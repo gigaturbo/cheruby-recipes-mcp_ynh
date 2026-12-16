@@ -8,10 +8,10 @@
 
 [check.pinned]
 tier = 1
-# The skill's copies live outside the repository: a change there is not seen
-# until this runs again, so run it whenever the skill moves too.
 run = "python3 -I tests/check_pinned.py"
-covers = ["app/move.py", "app/mcp-tools.json"]
+covers = ["app/move.py", "app/mcp-tools.json",
+          "installed:~/.claude/skills/tandoor-recipe/scripts/move.py",
+          "installed:~/.claude/skills/tandoor-recipe/references/mcp-tools.json"]
 
 [check.scripts]
 tier = 1
