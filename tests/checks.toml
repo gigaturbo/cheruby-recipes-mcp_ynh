@@ -15,8 +15,18 @@ covers = ["app/move.py", "app/mcp-tools.json",
 
 [check.scripts]
 tier = 1
-run = "set -e; for f in scripts/* conf/cheruby-recipes-mcp; do bash -n \"$f\"; done; echo every script parses; python3 -I tests/check_trace.py"
-covers = ["scripts/*", "conf/cheruby-recipes-mcp", "tests/check_trace.py"]
+run = "set -e; for f in scripts/* conf/cheruby-recipes-mcp; do bash -n \"$f\"; done; echo every script parses"
+covers = ["scripts/*", "conf/cheruby-recipes-mcp"]
+
+[check.trace]
+tier = 1
+run = '''python3 -I ~/.claude/skills/testing/tools/trace.py '--key=(mcp_token|tandoor_token)|RECIPES_(OLD|NEW)=|\$token\b|\$new\b|\$old\b''''
+covers = ["scripts/*"]
+
+[check.panel]
+tier = 1
+run = "python3 -I ~/.claude/skills/testing/tools/panel.py"
+covers = ["config_panel.toml"]
 
 [check.units]
 tier = 1

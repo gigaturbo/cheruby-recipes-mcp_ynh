@@ -35,8 +35,7 @@ constraints and the check recipes are in the `cheruby-recipes-mcp-kb` skill.
   in `scripts/_common.sh`.
 - `tests/checks.toml`: every check, its tier and the files it covers.
   `tests/check_server.py` runs the server against a stand-in Tandoor,
-  `tests/check_units.py` reads the unit, `tests/check_trace.py` reads the
-  scripts for a secret under the shell trace, `tests/check_pinned.py`
+  `tests/check_units.py` reads the unit, `tests/check_pinned.py`
   compares the pinned copies with the skill. `tests/live/` checks the
   installed app: its sandbox and tokens, a recipe added to the live Tandoor,
   and the tools through Whoopy.
