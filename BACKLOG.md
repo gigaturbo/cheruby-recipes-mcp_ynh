@@ -9,6 +9,7 @@ web, as the recipe-tuner model was trained to.
 | Letter | Covers |
 |---|---|
 | `M` | The MCP tools and what they can reach |
+| `P` | The packaging, the lifecycle scripts and the sandbox |
 
 ## Bugs
 
@@ -25,6 +26,14 @@ tool is a new prompt: it is trained in recipe-tuner first, then added to
 the `tandoor-recipe` skill's `mcp-tools.json` and copied here.
 
 ## Tests
+
+### T-P-1 · backup and restore keep both tokens
+
+`todo` `playtest` `filed 2026-12-17`
+
+Never run: the package has a backup and a restore, and no check covers them.
+
+**Do:** the recipe in `cheruby-recipes-mcp-kb`, as the check `backup-restore`.
 
 ### T-M-4 · local-model clients add a recipe from a URL
 

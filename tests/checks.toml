@@ -83,3 +83,9 @@ covers = ["installed:/var/www/cheruby-recipes-mcp/app/server.py",
 tier = 4
 id = "T-M-4"
 covers = ["app/mcp-tools.json", "app/move.py", "app/tandoor.py"]
+
+[check.backup-restore]
+tier = 4
+id = "T-P-1"
+disruptive = true
+covers = ["scripts/backup", "scripts/restore", "scripts/_common.sh", "manifest.toml"]
