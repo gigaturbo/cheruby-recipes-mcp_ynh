@@ -1,14 +1,14 @@
-"""Check the installed app, read-only: its token, its sandbox, its secrets. Run from
-the project root on the server, with passwordless sudo:
+"""Check the installed app's sandbox, read-only. Run from the project root on
+the server, with passwordless sudo:
 
-    python3 -I tests/live/installed.py
+    python3 -I tests/live/sandbox.py
 
-The tokens are read from recipes.env into memory, never onto a command line.
+The token is read from recipes.env into memory, never onto a command line.
 Checks that the server answers only with its token and serves the declared
-tools; that `token` and `status` work and Tandoor answers; that a fetch is
-refused the LAN and loopback; that the unit sees only its own code, reaches
-neither the LAN nor IPv6, and that its user reaches on loopback only DNS and
-Tandoor (the nftables table); and that no secret is in a log.
+tools, and Tandoor answers; that a fetch is refused the LAN and loopback;
+that the unit sees only its own code, reaches neither the LAN nor IPv6, and
+that its user reaches on loopback only DNS and Tandoor (the nftables table).
+The command line and the secrets in the logs are tests/live/mcp_token.py's.
 
 Prints one line per check and exits 1 if any fails.
 """
@@ -16,13 +16,10 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
-from check_server import call, tool  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _live import APP, call, env, sudo, tool  # noqa: E402
 
-APP = "cheruby-recipes-mcp"
-ENV = f"/var/www/{APP}/recipes.env"
 HIDDEN = ["/home/yunohost.app", "/var/lib/postgresql"]
 BLOCKED = ["/mnt", "/var/lib", "/var/log"]
 # PostgreSQL, LDAP, Redis, the YunoHost API.
@@ -30,21 +27,6 @@ CLOSED_PORTS = [5432, 389, 6379, 6787]
 PUBLIC_V4, PUBLIC_V6 = ("1.1.1.1", 443), ("2606:4700:4700::1111", 443)
 MAX_EXPOSURE = 3.0
 CONNECT = "import socket,sys; socket.create_connection((sys.argv[1], int(sys.argv[2])), 3)"
-# grep exits 1 when nothing matched; 0 is a match and 2 an error, both a failure.
-SCAN = r'''
-set -u
-grep -rlFf "$1" /var/log/yunohost /var/log/auth.log; [ $? = 1 ] || exit 1
-journalctl -o cat --no-pager | grep -qFf "$1"; [ $? = 1 ] || exit 1
-exit 0
-'''
-
-
-def sudo(*args):
-    return subprocess.run(["sudo", "-n", *args], capture_output=True, text=True)
-
-
-def env(key):
-    return sudo("sed", "-n", f"s/^{key}=//p", ENV).stdout.strip()
 
 
 def main_pid():
@@ -88,25 +70,12 @@ def exposure():
     return float(found.group(1)) if found else 99.0
 
 
-def in_no_log(*secrets):
-    if not all(secrets):
-        return False
-    with tempfile.NamedTemporaryFile("w", prefix="secret-") as f:
-        f.write("\n".join(secrets) + "\n")
-        f.flush()
-        return sudo("sh", "-c", SCAN, "sh", f.name).returncode == 0
-
-
 def checks():
     token, port, tandoor_port = env("RECIPES_TOKEN"), int(env("RECIPES_PORT")), int(env("TANDOOR_PORT"))
     yield "no token gets 401", call("tools/list", token=None, port=port)[0] == 401
     yield "a wrong token gets 401", call("tools/list", token="x" * 48, port=port)[0] == 401
     tools = [t["name"] for t in call("tools/list", token=token, port=port)[1]["result"]["tools"]]
     yield "the token lists the seven tools", len(tools) == 7 and "add_recipe" in tools
-    lines = sudo(APP, "token").stdout.splitlines()
-    yield "`token` prints the address and the token", \
-        lines[:1] == [f"Address: http://127.0.0.1:{port}/mcp"] and len(lines) > 1 and lines[1].split()[-1] == token
-    yield "`status` says Tandoor answers", sudo(APP, "status").returncode == 0
     text, err = tool("search_recipes", {"query": "tarte"}, port, token=token)
     yield "search_recipes reads the live Tandoor", not err and (". " in text or "Aucune recette" in text)
     lan = gateway()
@@ -133,7 +102,6 @@ def checks():
     for p in CLOSED_PORTS:
         # A port nothing listens on would pass for the wrong reason.
         yield f"the app is refused port {p}", connects("127.0.0.1", p) and not connects("127.0.0.1", p, app=True)
-    yield "neither token is in a log", in_no_log(token, env("TANDOOR_TOKEN"))
 
 
 def main():

@@ -40,15 +40,24 @@ tier = 2
 run = "python3 -I tests/check_server.py"
 covers = ["app/*.py", "app/mcp-tools.json"]
 
-# Tier 3: the installed app, read-only.
+# Tier 3: the installed app, read-only unless marked disruptive.
 
-[check.installed]
+[check.sandbox]
 tier = 3
-run = "python3 -I tests/live/installed.py"
+run = "python3 -I tests/live/sandbox.py"
 covers = ["installed:/etc/systemd/system/cheruby-recipes-mcp.service",
           "installed:/etc/nftables.d/cheruby-recipes-mcp.conf",
-          "installed:/usr/local/bin/cheruby-recipes-mcp",
-          "app/*.py", "conf/*", "manifest.toml", "scripts/*", "config_panel.toml", "tests/check_server.py"]
+          "installed:/var/www/cheruby-recipes-mcp/app/*.py",
+          "app/*.py", "conf/systemd.service", "conf/nftables.conf", "manifest.toml", "scripts/*",
+          "tests/live/_live.py"]
+
+[check.mcp-token]
+tier = 3
+run = "python3 -I tests/live/mcp_token.py"
+covers = ["installed:/usr/local/bin/cheruby-recipes-mcp",
+          "installed:/var/www/cheruby-recipes-mcp/recipes.env",
+          "app/cli.py", "conf/cheruby-recipes-mcp", "config_panel.toml", "scripts/config",
+          "scripts/_common.sh", "tests/live/_live.py"]
 
 # Adds a test recipe to the live Tandoor and deletes it: see the script.
 [check.live-tandoor]
@@ -57,7 +66,7 @@ disruptive = true
 run = "python3 -I tests/live/tandoor.py"
 covers = ["installed:/var/www/cheruby-recipes-mcp/app/tandoor.py",
           "installed:/var/www/cheruby-recipes-mcp/app/move.py",
-          "app/tandoor.py", "app/move.py", "tests/check_server.py", "tests/live/installed.py"]
+          "app/tandoor.py", "app/move.py", "tests/live/_live.py"]
 
 # Makes a temporary Whoopy key and deletes it: see the script.
 [check.gateway]

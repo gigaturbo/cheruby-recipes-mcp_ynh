@@ -23,10 +23,18 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, os.pardir), os.path.join(HERE, os.pardir, os.pardir, "app")]
-from check_server import ANSWER, tool  # noqa: E402
-from installed import env  # noqa: E402
+# app/ first: this script is named tandoor.py too.
+sys.path[:0] = [os.path.join(HERE, os.pardir, os.pardir, "app"), HERE]
+from _live import env, tool  # noqa: E402
 from tandoor import Failed, Tandoor  # noqa: E402
+
+# The offline test's recipe, copied so that editing it makes no live check due.
+ANSWER = {"name": "Tiramisu", "description": "Le classique.", "source_url": "https://example.com/tiramisu",
+          "servings": 6, "servings_text": "personnes", "working_time": 30, "waiting_time": 240,
+          "keywords": ["Dessert", "Italie"],
+          "steps": [["", 0, [[3, None, "Oeuf", "jaunes"], [100, "g", "Sucre", ""], [250, "g", "Mascarpone", ""]],
+                     ["Fouetter les jaunes avec le sucre.", "Ajouter le mascarpone."]],
+                    ["Variantes", 0, [], ["Sans alcool : remplacer le marsala par du café."]]]}
 
 PHOTO = "https://commons.wikimedia.org/wiki/Special:FilePath/Tiramisu_-_Raffaele_Diomede.jpg?width=800"
 

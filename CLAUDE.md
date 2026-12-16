@@ -38,7 +38,8 @@ constraints and the check recipes are in the `cheruby-recipes-mcp-kb` skill.
   `tests/check_units.py` reads the unit, `tests/check_pinned.py`
   compares the pinned copies with the skill. `tests/live/` checks the
   installed app: its sandbox and tokens, a recipe added to the live Tandoor,
-  and the tools through Whoopy.
+  and the tools through Whoopy, with what they share in
+  `tests/live/_live.py`.
 
 ## Architecture
 
@@ -63,6 +64,7 @@ upgrade. By hand, from the repository root:
 git config core.hooksPath .githooks          # once per clone
 python3 ~/.claude/skills/testing/tools/checks.py status
 python3 ~/.claude/skills/testing/tools/checks.py run --stale
+python3 ~/.claude/skills/testing/tools/checks.py why <check>   # what made it due
 python3 ~/.claude/skills/testing/tools/checks.py run live-tandoor gateway --allow-disruptive
 python3 ~/.claude/skills/testing/tools/checks.py pass <check> "<result line>"
 ```
