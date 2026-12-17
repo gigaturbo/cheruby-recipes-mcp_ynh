@@ -21,7 +21,7 @@ name = "Cheruby Recipes"
         [main.mcp.new_token]
         ask = "New token"
         type = "button"
-        style = "warning"
+        style = "danger"
         help = "Makes another token and restarts the tool server. The old one stops working: give the new one to the apps that use the tools."
 
     [main.tandoor]

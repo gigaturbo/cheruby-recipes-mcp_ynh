@@ -13,13 +13,7 @@ web, as the recipe-tuner model was trained to.
 
 ## Bugs
 
-### B-P-1 · the linter refuses the token button's style
-
-`open` `low` `filed 2026-12-17`
-
-YunoHost's package linter rejects `style = "warning"` on `main.mcp.new_token` in `config_panel.toml`: a button's style is one of `info`, `danger` or `success`. Found by the CI run of 2026-12-17; the webadmin may show the button unstyled.
-
-**Fix:** `style = "danger"`, since the button cuts off the apps using the old token.
+Nothing open.
 
 ## Features
 
@@ -57,6 +51,7 @@ rules. Delete the recipes after.
 
 ## Closed
 
+- `B-P-1` fixed 2026-12-17 · the linter refused `style = "warning"` on `main.mcp.new_token`; the button is `danger`, the panel check passes
 - `T-M-3` done 2026-12-13 · automated as the check `gateway`: through Whoopy, no key gets 401, a key lists the seven tools as `tandoor-<tool>` with the trained descriptions, a search reaches Tandoor, no wake
 - `T-M-2` done 2026-12-13 · automated as the check `live-tandoor`: a test recipe added with a photo from Wikimedia through two redirects in 2 s, read back, found, its import keyword and new foods deleted with it
 - `T-M-1` done 2026-12-13 · automated as the check `offline`: the server against a stand-in Tandoor, the recipe in the zip it imports equal to the skill's `native()` of the answer
