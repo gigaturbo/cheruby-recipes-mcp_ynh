@@ -1,21 +1,22 @@
 # Commands
 
 The `cheruby-recipes-mcp` command line, which calls the running tool server.
-It needs the service up, and root to read the app's token, hence `sudo`.
+`status` needs the service up. Both need root to read the app's token,
+hence `sudo`.
 
-Every command accepts `--json`, which prints the answer as JSON instead of
+`status` and `token` accept `--json`, which prints the answer as JSON instead of
 text.
 
 | Exit code | Means |
 |---|---|
 | `0` | Done |
 | `1` | Tandoor does not answer |
-| `2` | Wrong usage, or the tool server does not answer |
+| `2` | Wrong usage, no `sudo`, `--new` failed, or the tool server does not answer |
 
 ## status
 
-The version, the tools the server lists, and whether Tandoor answers a
-search.
+The version, the address, the tools the server lists, and whether Tandoor
+answers a search.
 
 ```bash
 sudo cheruby-recipes-mcp status [--json]

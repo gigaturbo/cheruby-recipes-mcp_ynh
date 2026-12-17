@@ -9,8 +9,9 @@ The config panel holds them all.
 - **MCP token**: the token the gateway presents. **New token** makes another
   and restarts the server; then update it on the `tandoor` server in the
   gateway.
-- **Tandoor**: the user the recipes belong to. **New Tandoor token** renews
-  the server's Tandoor token; nothing to paste anywhere.
+- **Tandoor**: the user the recipes belong to, chosen at install. **New
+  Tandoor token** renews the server's Tandoor token; nothing to paste
+  anywhere.
 
 ## Commands
 

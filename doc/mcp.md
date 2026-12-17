@@ -73,8 +73,8 @@ Every Tandoor keyword, one per line, in alphabetical order.
 ## add_recipe
 
 Adds each recipe to Tandoor, in the compact format, and answers one line per
-recipe with its address in Tandoor. The recipe's photo is the one on its
-source page, or the public address in its `image` field when it has none.
+recipe with its address in Tandoor. The recipe's photo is the public address
+in its `image` field, or the one on its source page when it has none.
 Tandoor's own import does the work, so the recipe gets its keywords, units
 and foods as an upload of the skill's zip would.
 
@@ -88,7 +88,7 @@ recipes of a photo to add, and which are cut off.
 
 ## find_recipes
 
-Searches the web for recipe pages, one query per recipe wanted. For each
+Searches the web for recipe pages on DuckDuckGo, one query per recipe wanted. For each
 query, up to six pages, numbered, each with its title, site, rating and
 number of reviews, total time, number of ingredients, photo, ingredients and
 address.
@@ -101,7 +101,7 @@ address.
 
 One recipe page's text, one block per line, without the readers' comments.
 It opens with the page's photo (or "aucune"), then the servings and
-ingredients of its structured data.
+ingredients of its structured data. Cut at 20,000 characters.
 
 | Argument | Default | Effect |
 |---|---|---|
