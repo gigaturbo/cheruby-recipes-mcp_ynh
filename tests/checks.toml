@@ -33,6 +33,15 @@ tier = 1
 run = "python3 -I tests/check_units.py"
 covers = ["conf/*.service"]
 
+[check.record]
+tier = 1
+# The manifest's version, the newest CHANGELOG section and README's Latest
+# release agree; the links in README, CLAUDE.md and doc/ and the paths in
+# CLAUDE.md's Layout exist.
+run = "python3 -I ~/.claude/skills/testing/tools/record.py"
+covers = ["manifest.toml", "CHANGELOG.md", "README.md", "CLAUDE.md", "doc/**"]
+releases = true
+
 # Tier 2: the server on loopback, against stand-ins.
 
 [check.offline]
@@ -97,3 +106,11 @@ tier = 4
 id = "T-P-1"
 disruptive = true
 covers = ["scripts/backup", "scripts/restore", "scripts/_common.sh", "manifest.toml"]
+
+[check.docs]
+tier = 4
+# Re-read doc/ and README against what changed in these: the install
+# questions, the panel, the routes, the page, the commands and tools.
+# Recipe: the docs check in the testing skill's yunohost-package.md.
+covers = ["manifest.toml", "config_panel.toml", "scripts/config",
+          "conf/cheruby-recipes-mcp", "app/cli.py", "app/server.py"]

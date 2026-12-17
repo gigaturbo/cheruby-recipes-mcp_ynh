@@ -71,7 +71,7 @@ The tools themselves are for an AI agent, through the gateway.
 
 ## Latest release
 
-**0.1.0~ynh1** (2026-12-13). See the [changelog](CHANGELOG.md) for what changed.
+**0.1.0** (2026-12-13). See the [changelog](CHANGELOG.md) for what changed.
 
 ## License
 
