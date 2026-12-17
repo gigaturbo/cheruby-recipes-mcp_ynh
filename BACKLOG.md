@@ -13,7 +13,13 @@ web, as the recipe-tuner model was trained to.
 
 ## Bugs
 
-Nothing open.
+### B-P-1 · the linter refuses the token button's style
+
+`open` `low` `filed 2026-12-17`
+
+YunoHost's package linter rejects `style = "warning"` on `main.mcp.new_token` in `config_panel.toml`: a button's style is one of `info`, `danger` or `success`. Found by the CI run of 2026-12-17; the webadmin may show the button unstyled.
+
+**Fix:** `style = "danger"`, since the button cuts off the apps using the old token.
 
 ## Features
 
@@ -32,6 +38,8 @@ the `tandoor-recipe` skill's `mcp-tools.json` and copied here.
 `todo` `playtest` `filed 2026-12-17`
 
 Never run: the package has a backup and a restore, and no check covers them.
+
+The mechanics now run in CI: `package_check` passed backup, remove and restore on a fresh install, Tandoor included, 2026-12-17 at `2184a44`. This test stays for the live app's own tokens, to be turned into a tier-3 disruptive check run at night.
 
 **Do:** the recipe in `cheruby-recipes-mcp-kb`, as the check `backup-restore`.
 
