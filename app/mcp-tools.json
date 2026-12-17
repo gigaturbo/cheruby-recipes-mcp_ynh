@@ -19,7 +19,7 @@
       "required": ["urls"]}}},
   {"type": "function", "function": {
     "name": "add_recipe",
-    "description": "Ajoute à Tandoor chaque recette, au format compact du skill tandoor-recipe. Sa photo est celle de la page, ou l'URL de son champ \"image\" quand la page n'en a pas. Une entrée {\"skip\": raison} dit pourquoi rien n'est ajouté ; {\"choose\": [titres], \"cut\": [titres]} demande quelles recettes d'une photo ajouter.",
+    "description": "Ajoute à Tandoor chaque recette, au format compact du skill tandoor-recipe. Sa photo est l'URL de son champ \"image\", ou celle de la page quand il n'y en a pas. Une entrée {\"skip\": raison} dit pourquoi rien n'est ajouté ; {\"choose\": [titres], \"cut\": [titres]} demande quelles recettes d'une photo ajouter.",
     "parameters": {"type": "object", "properties": {
       "recipes": {"type": "array", "items": {"type": "object"}, "description": "Les recettes à ajouter"}},
       "required": ["recipes"]}}},
