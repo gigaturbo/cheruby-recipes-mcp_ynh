@@ -1,0 +1,19 @@
+# YunoHost's package_check, run by .github/workflows/package_check.yml.
+# The package has no web page, so package_check tests it without a path and
+# skips change_url and the page checks.
+test_format = 1.0
+
+[default]
+
+    # Install refuses to run without Tandoor, and makes a token for an existing
+    # Tandoor account. Tandoor creates an account at a user's first sign-in,
+    # so the test user's is created by hand. Runs once, then snapshotted.
+    preinstall = '''
+    yunohost app install https://github.com/YunoHost-Apps/tandoor_ynh/tree/de3df336602e30d58aab6ded57ca5d6acddbaf04 \
+        --force --args "domain=$SUBDOMAIN&init_main_permission=visitors"
+    cd "$(yunohost app setting tandoor install_dir)"
+    runuser -u tandoor -- bash -c 'set -a && . ./.env && set +a && exec venv/bin/python manage.py shell -c "from django.contrib.auth.models import User; User.objects.get_or_create(username=\"package_checker\")"'
+    '''
+
+    # The Tandoor account the recipes go to: package_check's test user.
+    args.tandoor_user = "package_checker"
