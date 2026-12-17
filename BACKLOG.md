@@ -25,6 +25,32 @@ The first Tandoor tool server only searches, reads and adds recipes. A new
 tool is a new prompt: it is trained in recipe-tuner first, then added to
 the `tandoor-recipe` skill's `mcp-tools.json` and copied here.
 
+### F-P-1 · a first public version that stands alone
+
+`todo` `medium` `filed 2026-12-18`
+
+The repository is private and still leans on this server: the tool
+descriptions name the `tandoor-recipe` skill, `app/mcp-tools.json` and
+`app/move.py` are pinned copies of that skill, and `CLAUDE.md`, the tests
+(`tests/live/gateway.py`, `check_pinned.py`) and the CI comment name Whoopy.
+The user docs already speak of MCP clients only.
+
+**Do**, before the repository goes public:
+
+- **Stand alone:** the tool texts describe the compact format themselves,
+  without naming the skill, and the package owns `mcp-tools.json` and
+  `move.py` (the skill copies from it, or the pin goes). The texts are the
+  trained prompt, so the change goes through recipe-tuner first, as in F-M-2.
+- **No other project named:** the gateway check moves to Whoopy's own tests,
+  and `CLAUDE.md`, `BACKLOG.md`, `CHANGELOG.md` and the workflow speak of MCP
+  clients.
+- **Check every file** against the author-data rule (no name, machine, path
+  or address), then **rewrite the history**: commit messages and old file
+  contents that name other projects or this server, before the first push to
+  a public remote.
+- **Cut the first public version** from that state, and switch the CI to
+  every push (the TODO item on going public).
+
 ## Tests
 
 ### T-P-1 · backup and restore keep both tokens
