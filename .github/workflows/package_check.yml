@@ -1,7 +1,7 @@
 # Runs YunoHost's package_check on an arm64 runner: install, backup and
 # restore, and upgrade, each in a throwaway YunoHost container where
 # tests.toml installs Tandoor first.
-# Runs on a release tag and by hand, not on every push: the private
+# Runs on each version tag and by hand, not on every push: the private
 # minutes are capped. Once the repository is public, run it on each push
 # like whoopy_ynh.
 #
@@ -14,6 +14,11 @@ on:
   push:
     tags: ["*"]
   workflow_dispatch:
+
+# A newer tag replaces a run still going: only the latest version matters.
+concurrency:
+  group: package_check
+  cancel-in-progress: true
 
 permissions:
   contents: read
