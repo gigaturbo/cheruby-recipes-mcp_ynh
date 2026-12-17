@@ -1,6 +1,9 @@
 # Runs YunoHost's package_check on an arm64 runner: install, backup and
 # restore, and upgrade, each in a throwaway YunoHost container where
-# tests.toml installs Tandoor first. Run by hand.
+# tests.toml installs Tandoor first.
+# Runs on a release tag and by hand, not on every push: the private
+# minutes are capped. Once the repository is public, run it on each push
+# like whoopy_ynh.
 #
 # YunoHost publishes its test image for amd64 only, so the job builds an
 # arm64 one first (--rebuild). package_check exits 0 even when a test fails:
@@ -8,6 +11,8 @@
 name: package_check
 
 on:
+  push:
+    tags: ["*"]
   workflow_dispatch:
 
 permissions:
