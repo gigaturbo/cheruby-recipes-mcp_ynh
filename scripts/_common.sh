@@ -71,7 +71,7 @@ EOF
 }
 
 # Renders recipes.env (root 600) from the settings, the firewall table and
-# the unit. The gateway's token is made once and kept in the app settings.
+# the unit. The MCP token is made once and kept in the app settings.
 # The trace stays off while secrets are read and written: a traced value
 # reaches yunohost-cli.log, which YunoHost does not redact.
 recipes_configure() {

@@ -8,7 +8,7 @@ name = "Cheruby Recipes"
     # Its own section: a section holding a button runs actions and saves nothing.
     [main.mcp]
     name = "MCP token"
-    help = "The token MCP clients present, with the address shown under it. Give both to the apps that use the tools, such as the AI gateway on this server."
+    help = "The token MCP clients present, with the address shown under it. Give both to each MCP client that uses the tools."
 
         # Read by ynh_app_config_show with the trace off, never by a traced getter.
         [main.mcp.mcp_token]

@@ -2,9 +2,9 @@
 
 POST /mcp only. Every request must carry the token (Authorization: Bearer)
 and no Origin (a browser page sends one, an MCP client none), to a loopback
-Host. The tools are the tandoor-recipe skill's, served as mcp-tools.json
-declares them; the web ones run move.py, whose pinned copy sits beside this
-file, through net.py's checks.
+Host. The tools are served as mcp-tools.json declares them; the web ones
+run move.py, whose pinned copy sits beside this file, through net.py's
+checks.
 
 Settings come from the environment (the app's root-only env file):
 RECIPES_PORT, RECIPES_TOKEN, TANDOOR_PORT, TANDOOR_HOST, TANDOOR_TOKEN.

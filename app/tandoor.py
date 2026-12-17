@@ -2,8 +2,8 @@
 
 Tandoor is reached at 127.0.0.1:<port> with its domain as Host, never through
 urllib: net.py refuses loopback, and these calls must not be redirected.
-Each tool returns the text the model reads; move.py fixes that text, since the
-recipe-tuner model is trained on it.
+Each tool returns the text the model reads; move.py fixes that text, since a
+model is trained on it.
 """
 import http.client
 import json

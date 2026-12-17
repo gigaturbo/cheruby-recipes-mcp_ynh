@@ -1,14 +1,13 @@
-The tool server listens on `http://127.0.0.1:__PORT__/mcp`, for the MCP
-gateway on this server only. It reads and adds recipes as the Tandoor user
+The tool server listens on `http://127.0.0.1:__PORT__/mcp`, for MCP clients
+on this server only. It reads and adds recipes as the Tandoor user
 **__TANDOOR_USER__**.
 
 ## Settings
 
 The config panel holds them all.
 
-- **MCP token**: the token the gateway presents. **New token** makes another
-  and restarts the server; then update it on the `tandoor` server in the
-  gateway.
+- **MCP token**: the token MCP clients present. **New token** makes another
+  and restarts the server; then update it in each client.
 - **Tandoor**: the user the recipes belong to, chosen at install. **New
   Tandoor token** renews the server's Tandoor token; nothing to paste
   anywhere.

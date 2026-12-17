@@ -65,7 +65,7 @@ def main(argv):
             print(json.dumps({"address": address, "token": env["RECIPES_TOKEN"]}))
         else:
             print(f"Address: {address}\nToken:   {env['RECIPES_TOKEN']}")
-        print("Give it to Whoopy's MCP server `tandoor` (its admin page, MCP Servers).", file=sys.stderr)
+        print("Give both to each MCP client that uses the tools, as the server `tandoor`.", file=sys.stderr)
         return 0
 
     try:

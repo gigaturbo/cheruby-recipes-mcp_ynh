@@ -1,13 +1,12 @@
 # Cheruby Recipes for YunoHost
 
 MCP tools that let AI agents search, read and add recipes in a Tandoor on the
-same server, and find recipes on the web. Meant to sit behind an MCP gateway
-on the same server, which holds the token and hands the tools to its own
-clients.
+same server, and find recipes on the web. The server listens on loopback
+only: an MCP client on the same server presents its token, and may share the
+tools with its own users.
 
-The tools, their descriptions and their answers are the ones the
-recipe-tuner model is trained on, so a model tuned there uses them as it
-learned.
+The tool names, descriptions and answers are pinned, so a model trained on
+them sees what it learned.
 
 ## Features
 
@@ -25,7 +24,7 @@ learned.
   Tandoor.
 - **Python standard library only**: nothing downloaded at install, nothing
   to update but the app.
-- **Two tokens of its own**: one the gateway presents, one for Tandoor's
+- **Two tokens of its own**: one MCP clients present, one for Tandoor's
   API. Both are shown or renewed from the config panel, and never written to
   a log.
 
@@ -40,9 +39,9 @@ sudo yunohost app install ./
 sudo cheruby-recipes-mcp token
 ```
 
-The last command shows the address and the token to give the gateway: add
-them there as an MCP server named `tandoor`, over Streamable HTTP, with the
-token as Bearer.
+The last command shows the address and the token to give the MCP client:
+add them there as an MCP server named `tandoor`, over Streamable HTTP, with
+the token as Bearer.
 
 To upgrade:
 
@@ -57,12 +56,12 @@ sudo cheruby-recipes-mcp status
 sudo cheruby-recipes-mcp token --new
 ```
 
-The tools themselves are for an AI agent, through the gateway.
+The tools themselves are for an AI agent, through an MCP client.
 
 ## Documentation
 
 - [After the install](doc/POST_INSTALL.md): from the install to a first
-  search through the gateway
+  search through an MCP client
 - [Administration](doc/ADMIN.md): the settings, the everyday commands, the
   files
 - [MCP tools](doc/mcp.md): connecting, the seven tools, their arguments and

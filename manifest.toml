@@ -44,6 +44,6 @@ ram.runtime = "300M"
     [resources.ports]
     main.default = 8777
 
-    # No web page: the AI gateway reaches the server on loopback.
+    # No web page: MCP clients reach the server on loopback.
     [resources.permissions]
     main.show_tile = false

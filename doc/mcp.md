@@ -16,16 +16,15 @@ sudo cheruby-recipes-mcp token --new    # another token; the old one stops worki
 
 The webadmin's config panel shows the same, with a **New token** button.
 
-Clients do not connect here. An MCP gateway on the same server holds the
-token and publishes the tools to its own clients, each with its own key: add
-the address above there as an MCP server over Streamable HTTP, the token as
-Bearer. After a new token, update it on that server in the gateway rather
-than removing and re-adding the server, which may drop the grants given to it.
+Only MCP clients on this server connect: add the address above as an MCP
+server over Streamable HTTP, the token as Bearer. A client may share the
+tools with its own users, each with its own key. After a new token, update
+it in the client rather than removing and re-adding the server, which may
+drop the grants given to it.
 
-Register it in the gateway under the name `tandoor`. A gateway such as
-LiteLLM prefixes each tool with the server's name, and the recipe-tuner
-model was trained on those names: `tandoor-search_recipes`,
-`tandoor-add_recipe` and so on.
+Register it under the name `tandoor`. A client that prefixes each tool with
+its server's name then shows `tandoor-search_recipes`, `tandoor-add_recipe`
+and so on, the names a model trained on these tools knows.
 
 The tools speak French, as the model was trained to.
 
@@ -58,9 +57,8 @@ Searches the recipes already in Tandoor, by name and keyword. Returns at most
 
 ## get_recipe
 
-One Tandoor recipe in the compact format of the `tandoor-recipe` skill, as
-JSON: name, description, source, servings, times, keywords, and its steps
-with their ingredients.
+One Tandoor recipe in the compact format, as JSON: name, description,
+source, servings, times, keywords, and its steps with their ingredients.
 
 | Argument | Default | Effect |
 |---|---|---|

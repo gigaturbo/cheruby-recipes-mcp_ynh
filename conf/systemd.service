@@ -16,7 +16,7 @@ TasksMax=64
 
 # Private networks and all of IPv6, `::1` included (a LAN device's IPv6
 # address is global), are refused both ways, behind net.py's own checks.
-# IPv4 loopback stays open, as no range above covers it: the AI gateway,
+# IPv4 loopback stays open, as no range above covers it: the MCP clients,
 # Tandoor and the DNS resolver are all on this machine. The app's nftables
 # table keeps it to DNS and Tandoor.
 IPAddressDeny=0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3 ::/0

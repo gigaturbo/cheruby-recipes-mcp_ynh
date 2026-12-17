@@ -19,7 +19,7 @@ run__new_token() {
     set -o xtrace
     recipes_configure
     recipes_start
-    ynh_print_info "A new token is in the panel: the old one no longer works. Paste it into Whoopy's MCP server tandoor."
+    ynh_print_info "A new token is in the panel: the old one no longer works. Give it to each MCP client that uses the tools."
 }
 
 run__new_tandoor_token() {
