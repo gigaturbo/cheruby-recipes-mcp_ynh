@@ -13,7 +13,13 @@ web, as the recipe-tuner model was trained to.
 
 ## Bugs
 
-Nothing open.
+### B-P-5 · a restore brings back a Tandoor token the removal deleted
+
+`open` `high` `filed 2026-12-18`
+
+`remove` deletes the app's token in Tandoor, and `restore` puts the old value back in the settings without making a new one, so the restored app gets 403 from Tandoor: `status` says "Tandoor a répondu 403" and `search_recipes` is refused until the panel's New Tandoor token is pressed. CI's `package_check` does not catch it, since it never calls Tandoor after the restore.
+
+**Fix:** have `restore` check the restored token against Tandoor and make a new one with `recipes_new_tandoor_token` when Tandoor refuses it (or always), and have the `backup-restore` check call Tandoor after the restore.
 
 ## Features
 
