@@ -69,6 +69,8 @@ The mechanics now run in CI: `package_check` passed backup, remove and restore o
 
 **Do:** the recipe in `cheruby-recipes-mcp-kb`, as the check `backup-restore`.
 
+2026-12-18 at `9decd5b`, on 0.1.0~ynh1, nothing to autoremove: backup, remove, restore; both token fingerprints the same, but Tandoor refused the restored Tandoor token (403), so `sandbox` failed 22 of 23 and `mcp-token` 3 of 4 (B-P-5). After the panel's New Tandoor token, `sandbox` 23 of 23, `mcp-token` 4 of 4 and `gateway` 8 of 8 with no `whoopy mcp update`.
+
 ### T-M-4 · local-model clients add a recipe from a URL
 
 `todo` `playtest` `filed 2026-11-06`
