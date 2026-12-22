@@ -13,6 +13,17 @@ web, as the recipe-tuner model was trained to.
 
 ## Bugs
 
+### B-M-1 · a slow site holds a fetch with no end
+
+`open` `medium` `filed 2026-12-23`
+
+urllib's 30 s timeout restarts at every read, so a site that sends a few
+bytes now and then keeps the call open for as long as it likes, and one of
+the four call slots with it.
+
+**Fix:** a total deadline per response in `net.py`, about 30 s, after which
+the read fails as a timeout does today.
+
 ## Features
 
 ### F-M-2 · update a recipe, the shopping list and the meal plan
@@ -48,6 +59,31 @@ The user docs already speak of MCP clients only.
   a public remote.
 - **Cut the first public version** from that state, and switch the CI to
   every push (the TODO item on going public).
+
+### F-M-3 · log the searches that come back empty
+
+`todo` `small` `filed 2026-12-23`
+
+`find_recipes` asks DuckDuckGo lite from the homelab, whose SearXNG got a
+DuckDuckGo CAPTCHA 52 times in 7 days (cheruby-search-mcp's B-M-11). A
+block prints the query headers with nothing under them, the same as a
+query that found no recipe, so nothing shows how often it happens.
+
+**Do:** in `server.py`, a journal line when every query of a `find_recipes`
+call comes back empty. A few weeks of it decide F-M-4.
+
+### F-M-4 · take the search results from SearXNG when it is there
+
+`todo` `medium` `filed 2026-12-23` `needs: F-M-3`
+
+Only if F-M-3 shows frequent blocks. The skill's `move.py` asks SearXNG for
+the result addresses when the server sets its address, and DuckDuckGo lite
+otherwise or when SearXNG answers nothing, so this server never needs
+cheruby-search-mcp to work. The printed lines stay as they are: they come
+from each page's own recipe data, not from the engine.
+
+**Do:** the change in the `tandoor-recipe` skill first, then the pinned
+copy here; `net.py` lets through SearXNG's loopback port alone.
 
 ## Tests
 
