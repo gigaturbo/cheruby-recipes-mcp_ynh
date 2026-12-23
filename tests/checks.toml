@@ -1,7 +1,7 @@
 # The project's checks, run and tracked by
-# ~/.claude/skills/testing/tools/checks.py (see its docstring).
+# tests/tools/checks.py (see its docstring).
 # Tier 1 runs before each commit, tier 2 before each push, tier 3 after each
-# install or upgrade on the server, tier 4 by hand from the skill's recipe.
+# install or upgrade on the server, tier 4 by hand from tests/manual.md.
 # A check is due when a file it covers changes, comments aside.
 
 # Tier 1: no build, no network, no install.
@@ -13,13 +13,19 @@ covers = ["scripts/*", "conf/cheruby-recipes-mcp"]
 
 [check.trace]
 tier = 1
-run = '''python3 -I ~/.claude/skills/testing/tools/trace.py '--key=(mcp_token|tandoor_token)|RECIPES_(OLD|NEW)=|\$token\b|\$new\b|\$old\b''''
+run = '''python3 -I tests/tools/trace.py '--key=(mcp_token|tandoor_token)|RECIPES_(OLD|NEW)=|\$token\b|\$new\b|\$old\b''''
 covers = ["scripts/*"]
 
 [check.panel]
 tier = 1
-run = "python3 -I ~/.claude/skills/testing/tools/panel.py"
+run = "python3 -I tests/tools/panel.py"
 covers = ["config_panel.toml"]
+
+[check.tools]
+tier = 1
+# tests/tools is a copy of the testing skill's tools: change them there, then copy.
+run = '''s=~/.claude/skills/testing/tools; [ -d "$s" ] || { echo "no testing skill here: nothing to compare"; exit 0; }; for f in "$s"/*.py; do cmp -s "$f" "tests/tools/${f##*/}" || { echo "tests/tools/${f##*/} differs from the testing skill"; exit 1; }; done; echo "tests/tools equals the testing skill"'''
+covers = ["tests/tools/*.py", "installed:~/.claude/skills/testing/tools/*.py"]
 
 [check.units]
 tier = 1
@@ -31,7 +37,7 @@ tier = 1
 # The manifest's version, the newest CHANGELOG section and README's Latest
 # release agree; the links in README, CLAUDE.md and doc/ and the paths in
 # CLAUDE.md's Layout exist.
-run = "python3 -I ~/.claude/skills/testing/tools/record.py"
+run = "python3 -I tests/tools/record.py"
 covers = ["manifest.toml", "CHANGELOG.md", "README.md", "CLAUDE.md", "doc/**"]
 releases = true
 
@@ -70,16 +76,13 @@ covers = ["installed:/var/www/cheruby-recipes-mcp/app/tandoor.py",
           "installed:/var/www/cheruby-recipes-mcp/app/move.py",
           "app/tandoor.py", "app/move.py", "tests/live/_live.py"]
 
-# Makes a temporary Whoopy key and deletes it: see the script.
-[check.gateway]
-tier = 3
-disruptive = true
-run = "python3 -I tests/live/gateway.py"
-covers = ["installed:/var/www/cheruby-recipes-mcp/app/server.py",
-          "app/server.py", "app/mcp-tools.json", "scripts/_common.sh"]
-
-# Tier 4: by hand, from the recipe of the same id in cheruby-recipes-mcp-kb.
+# Tier 4: by hand, from the section of the same name in tests/manual.md.
 # Record a pass with: checks.py pass <name> "<result line>"
+
+# The tools through an MCP client or gateway, as a model sees them.
+[check.gateway]
+tier = 4
+covers = ["app/server.py", "app/mcp-tools.json", "scripts/_common.sh"]
 
 [check.clients]
 tier = 4
@@ -104,6 +107,5 @@ covers = ["scripts/backup", "scripts/restore", "scripts/_common.sh", "manifest.t
 tier = 4
 # Re-read doc/ and README against what changed in these: the install
 # questions, the panel, the routes, the page, the commands and tools.
-# Recipe: the docs check in the testing skill's yunohost-package.md.
 covers = ["manifest.toml", "config_panel.toml", "scripts/config",
           "conf/cheruby-recipes-mcp", "app/cli.py", "app/server.py"]
