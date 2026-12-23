@@ -3,8 +3,7 @@
 POST /mcp only. Every request must carry the token (Authorization: Bearer)
 and no Origin (a browser page sends one, an MCP client none), to a loopback
 Host. The tools are served as mcp-tools.json declares them; the web ones
-run move.py, whose pinned copy sits beside this file, through net.py's
-checks.
+run move.py, beside this file, through net.py's checks.
 
 Settings come from the environment (the app's root-only env file):
 RECIPES_PORT, RECIPES_TOKEN, TANDOOR_PORT, TANDOOR_HOST, TANDOOR_TOKEN.
@@ -32,7 +31,7 @@ BUSY = threading.BoundedSemaphore(4)
 
 
 def declared():
-    """The tools as MCP lists them, from the skill's definitions."""
+    """The tools as MCP lists them, from mcp-tools.json."""
     with open(os.path.join(HERE, "mcp-tools.json"), encoding="utf-8") as f:
         return [{"name": t["function"]["name"], "description": t["function"]["description"],
                  "inputSchema": t["function"]["parameters"]} for t in json.load(f)]

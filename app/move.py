@@ -1,4 +1,4 @@
-"""Run one move of the skill and print what it returns.
+"""Run one move of the recipe tools and print what it returns.
 
     python move.py '{"search": ["pâtes bolognaise", "tiramisu"]}'
     python move.py '{"read": "https://www.example.com/tiramisu"}'
@@ -12,13 +12,10 @@ pick: the text of each page picked, under a `## <url>` line.
 pack: the zip of each recipe of the answer, written in the current folder,
 with its path and contents; or SKIP, CHOOSE and NO IMAGE lines.
 
-The recipes MCP server (cheruby-recipes-mcp) runs a pinned copy of this file:
-the web tools through run(), search_recipes through listing(), get_recipe as
-json.dumps(compact(recipe), ensure_ascii=False), and add_recipe imports what
-bundle() makes. The model is trained on that text too.
-
-The page text must stay identical to clean() in the recipe-tuner project, and
-the search lines to what it recorded: a model is trained on them.
+The MCP server runs this file: the web tools through run(), search_recipes
+through listing(), get_recipe as json.dumps(compact(recipe), ensure_ascii=False),
+and add_recipe imports what bundle() makes. A model is trained on the text it
+prints, page text and search lines included: a change to it is a new prompt.
 Standard library only.
 """
 import bisect, concurrent.futures, html, io, json, os, re, sys, urllib.parse, urllib.request, zipfile

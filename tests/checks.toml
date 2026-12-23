@@ -6,13 +6,6 @@
 
 # Tier 1: no build, no network, no install.
 
-[check.pinned]
-tier = 1
-run = "python3 -I tests/check_pinned.py"
-covers = ["app/move.py", "app/mcp-tools.json",
-          "installed:~/.claude/skills/tandoor-recipe/scripts/move.py",
-          "installed:~/.claude/skills/tandoor-recipe/references/mcp-tools.json"]
-
 [check.scripts]
 tier = 1
 run = "set -e; for f in scripts/* conf/cheruby-recipes-mcp; do bash -n \"$f\"; done; echo every script parses"
