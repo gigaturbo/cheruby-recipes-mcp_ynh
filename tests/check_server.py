@@ -7,7 +7,8 @@ Starts app/cli.py serve as the unit does, and checks: the refusals (no token,
 a wrong one, one a character off, an Origin, another Host, a short configured
 token), the protocol, the tools exactly as mcp-tools.json declares them, the
 text of each Tandoor tool as move.py makes it, the zip add_recipe imports, and
-that no fetch reaches loopback or the LAN in any spelling, nor by a redirect.
+that no fetch reaches loopback or the LAN in any spelling, nor by a redirect,
+and that a page sent a byte at a time ends at the deadline.
 
 call() is shared with tests/live/. Prints one line per check, exits 1 if any fails.
 """
@@ -119,6 +120,18 @@ class Stand(http.server.BaseHTTPRequestHandler):
             return self.send(200, {"results": [{"id": 42, "name": "Tiramisu"}]})
         if p == "/page":
             return self.send(200, b"<html><body>secret du LAN</body></html>", "text/html")
+        if p == "/slow":
+            self.send_response(200)
+            self.send_header("Content-Length", "1000")
+            self.end_headers()
+            try:
+                for _ in range(1000):
+                    self.wfile.write(b"x")
+                    self.wfile.flush()
+                    time.sleep(0.2)
+            except OSError:
+                pass
+            return
         if p == "/hop":
             self.send_response(302)
             self.send_header("Location", self.hop[0])
@@ -246,8 +259,15 @@ def unit_checks():
         except urllib.error.URLError as e:
             refused = isinstance(e.reason, net.Refused)
         yield "its redirect to loopback is refused before any request", refused and len(Stand.seen) == before + 1
+        net.DEADLINE, began = 1, time.monotonic()
+        try:
+            urllib.request.urlopen(f"http://127.0.0.2:{first.server_port}/slow", timeout=10).read()
+            ended = False
+        except TimeoutError:
+            ended = time.monotonic() - began < 3
+        yield "a response trickling past the deadline ends as a timeout", ended
     finally:
-        net.public = judge
+        net.public, net.DEADLINE = judge, 30
         first.shutdown()
         second.shutdown()
 

@@ -41,8 +41,8 @@ The tools speak French, as the model was trained to.
   recipe whose name is already in Tandoor is added again beside it: the
   model is trained to check first with `search_recipes`.
 - **Bounded.** 5 queries or pages per call, 2,000 characters per address,
-  10 recipes per `add_recipe`, 20 MB per page or photo, 1 MB per request, 4
-  calls at once. An import Tandoor has not finished after 90 s is left
+  10 recipes per `add_recipe`, 20 MB and 30 s per page or photo, 1 MB per
+  request, 4 calls at once. An import Tandoor has not finished after 90 s is left
   running, and the answer says so.
 - **Text is data.** What the web tools return comes from the web.
 

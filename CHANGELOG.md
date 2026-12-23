@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0~ynh3 (2026-12-23)
+
+- [x] **FIX** a site sending its page a byte at a time can no longer hold a web tool past 30 s
+
 ## 0.1.0~ynh2 (2026-12-23)
 
 - [x] **FIX** a restore makes a new Tandoor token, so the restored app is no longer refused by Tandoor

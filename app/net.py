@@ -6,14 +6,17 @@ IPv4 address the name resolved to, chosen before connecting, and the peer is
 checked again once connected: a name resolving to loopback or the LAN is
 refused before any byte is sent. IPv4 only: the unit refuses IPv6, and an
 IPv6 address tried first would hang until the timeout. Bodies are capped at
-LIMIT bytes.
+LIMIT bytes and DEADLINE seconds.
 """
 import http.client
+import io
 import ipaddress
 import socket
+import time
 import urllib.request
 
 LIMIT = 20 * 2**20
+DEADLINE = 30  # seconds per response, headers to last byte
 
 
 class Refused(OSError):
@@ -48,8 +51,39 @@ def opened(conn):
     return sock
 
 
+class Deadline(io.RawIOBase):
+    """A socket's reads, all ended DEADLINE seconds after the response began.
+
+    urllib's timeout restarts at every read, so a site sending a byte now and
+    then would hold the call open: each read waits only for the time left.
+    """
+
+    def __init__(self, raw, sock):
+        self.raw, self.sock, self.end = raw, sock, time.monotonic() + DEADLINE
+
+    def readable(self):
+        return True
+
+    def readinto(self, b):
+        left = self.end - time.monotonic()
+        if left <= 0:
+            raise TimeoutError(f"réponse de plus de {DEADLINE} s")
+        self.sock.settimeout(left)
+        return self.raw.readinto(b)
+
+    def close(self):
+        self.raw.close()
+        super().close()
+
+
 class Capped(http.client.HTTPResponse):
-    """A response that stops once LIMIT bytes were read."""
+    """A response that stops once LIMIT bytes were read, or DEADLINE seconds have passed."""
+
+    def __init__(self, sock, *args, **kwargs):
+        super().__init__(sock, *args, **kwargs)
+        # The socket file HTTPResponse made, kept: urllib closes the socket
+        # itself as soon as the headers are in, and this keeps it open.
+        self.fp = io.BufferedReader(Deadline(self.fp.detach(), sock))
 
     def read(self, amt=None):
         data = super().read(LIMIT + 1 if amt is None else amt)

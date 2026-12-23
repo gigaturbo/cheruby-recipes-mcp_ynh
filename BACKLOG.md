@@ -11,19 +11,6 @@ web, as the recipe-tuner model was trained to.
 | `M` | The MCP tools and what they can reach |
 | `P` | The packaging, the lifecycle scripts and the sandbox |
 
-## Bugs
-
-### B-M-1 · a slow site holds a fetch with no end
-
-`open` `medium` `filed 2026-12-23`
-
-urllib's 30 s timeout restarts at every read, so a site that sends a few
-bytes now and then keeps the call open for as long as it likes, and one of
-the four call slots with it.
-
-**Fix:** a total deadline per response in `net.py`, about 30 s, after which
-the read fails as a timeout does today.
-
 ## Features
 
 ### F-M-2 · update a recipe, the shopping list and the meal plan
@@ -101,6 +88,7 @@ rules. Delete the recipes after.
 
 ## Closed
 
+- `B-M-1` fixed 2026-12-23 · urllib's timeout restarted at every read, so a site trickling bytes held a call slot indefinitely; `net.py` ends each response 30 s after it began, as a timeout
 - `T-P-1` done 2026-12-23 · on 0.1.0~ynh2 at `6909c51`, nothing to autoremove: backup, remove, restore; the MCP token kept, a new Tandoor token; `sandbox` 23 of 23, `mcp-token` 4 of 4, `live-tandoor` 8 of 8, `gateway` 8 of 8, with no panel action and no `whoopy mcp update`. The 2026-12-18 run had failed on B-P-5. Still by hand, as the tier-4 check `backup-restore`
 - `B-P-5` fixed 2026-12-23 · a restore brought back the Tandoor token the removal deleted, so Tandoor answered 403; `restore` now makes a new one, as `install` does, and keeps the MCP token
 - `B-P-1` fixed 2026-12-17 · the linter refused `style = "warning"` on `main.mcp.new_token`; the button is `danger`, the panel check passes
