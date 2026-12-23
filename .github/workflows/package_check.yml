@@ -1,8 +1,8 @@
 # Runs YunoHost's package_check on an arm64 runner: install, backup and
 # restore, and upgrade, each in a throwaway YunoHost container where
 # tests.toml installs Tandoor first.
-# Runs on each push to main that changes the package, on each version tag,
-# and by hand.
+# Runs on each push to main that changes the package, and by hand. Not on a
+# version tag: its commit was already tested as a push to main.
 #
 # YunoHost publishes its test image for amd64 only, so the job builds an
 # arm64 one first (--rebuild). package_check exits 0 even when a test fails:
@@ -12,7 +12,6 @@ name: package_check
 on:
   push:
     branches: [main]
-    tags: ["*"]
     paths: [manifest.toml, "app/**", "scripts/**", "conf/**", config_panel.toml, tests.toml,
             .github/workflows/package_check.yml]
   workflow_dispatch:
