@@ -11,7 +11,7 @@
 ## 0.1.0~ynh1 (2026-12-13)
 
 - [x] **FEAT** search_recipes, get_recipe and list_keywords read Tandoor
-- [x] **FEAT** add_recipe adds recipes in the tandoor-recipe skill's compact format, with their photo, through Tandoor's own import
+- [x] **FEAT** add_recipe adds recipes in a compact format, with their photo, through Tandoor's own import
 - [x] **FEAT** find_recipes, read_page and pick_recipes find and read recipe pages on the web
 - [x] **FEAT** the web tools and the photo download refuse loopback, the local network and IPv6, on the address actually connected to
 - [x] **FEAT** a token of its own for the gateway and one for Tandoor, each renewed from the config panel

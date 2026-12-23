@@ -1,8 +1,8 @@
 # BACKLOG
 
-A YunoHost app on the homelab that lets agents on local models, through the
-Whoopy gateway, search, read and add Tandoor recipes, and find recipes on the
-web, as the recipe-tuner model was trained to.
+A YunoHost app that lets agents on local models, through an MCP gateway,
+search, read and add Tandoor recipes, and find recipes on the web, as a model
+trained on these tools calls them.
 
 ## Categories
 
@@ -18,8 +18,8 @@ web, as the recipe-tuner model was trained to.
 `todo` `medium` `filed 2026-11-06`
 
 The first Tandoor tool server only searches, reads and adds recipes. A new
-tool is a new prompt: it is trained in recipe-tuner first, then added to
-the `tandoor-recipe` skill's `mcp-tools.json` and copied here.
+tool is a new prompt: the model is trained on it first, then it is added to
+`app/mcp-tools.json`.
 
 ### F-P-1 · a first public version that stands alone
 
@@ -51,26 +51,26 @@ The user docs already speak of MCP clients only.
 
 `todo` `small` `filed 2026-12-23`
 
-`find_recipes` asks DuckDuckGo lite from the homelab, whose SearXNG got a
-DuckDuckGo CAPTCHA 52 times in 7 days (cheruby-search-mcp's B-M-11). A
+`find_recipes` asks DuckDuckGo lite, which answers a server it sees too
+often with a CAPTCHA (frequent on the server this runs on, see the kb). A
 block prints the query headers with nothing under them, the same as a
 query that found no recipe, so nothing shows how often it happens.
 
 **Do:** in `server.py`, a journal line when every query of a `find_recipes`
 call comes back empty. A few weeks of it decide F-M-4.
 
-### F-M-4 · take the search results from SearXNG when it is there
+### F-M-4 · take the search results from a local SearXNG when there is one
 
 `todo` `medium` `filed 2026-12-23` `needs: F-M-3`
 
-Only if F-M-3 shows frequent blocks. The skill's `move.py` asks SearXNG for
+Only if F-M-3 shows frequent blocks. `move.py` asks SearXNG for
 the result addresses when the server sets its address, and DuckDuckGo lite
-otherwise or when SearXNG answers nothing, so this server never needs
-cheruby-search-mcp to work. The printed lines stay as they are: they come
+otherwise or when SearXNG answers nothing, so the tools never need
+SearXNG to work. The printed lines stay as they are: they come
 from each page's own recipe data, not from the engine.
 
-**Do:** the change in the `tandoor-recipe` skill first, then the pinned
-copy here; `net.py` lets through SearXNG's loopback port alone.
+**Do:** in `app/move.py`, with SearXNG's address as an app setting;
+`net.py` lets through SearXNG's loopback port alone.
 
 ## Tests
 
@@ -78,21 +78,21 @@ copy here; `net.py` lets through SearXNG's loopback port alone.
 
 `todo` `playtest` `filed 2026-11-06`
 
-Waits on the tuned model (recipe-tuner F-M-2), imported in Ollama.
+Waits on the model trained on these tools.
 
-**Do:** with the tuned model, have Hermes Agent and Open WebUI 0.11.3
-(External Tools, Streamable HTTP, Whoopy's `/mcp/tandoor`) each add one
-recipe from a URL, then one from a dish name. **Pass:** both succeed; record
-how each passes the Whoopy token and how close the result is to the house
-rules. Delete the recipes after.
+**Do:** the check `clients` of `tests/manual.md` (this server's clients are
+in the kb): with the trained model, have each client add one recipe from a
+URL, then one from a dish name. **Pass:** both succeed; record how each
+passes the token and how close the result is to the house rules. Delete the
+recipes after.
 
 ## Closed
 
 - `B-M-1` fixed 2026-12-23 · urllib's timeout restarted at every read, so a site trickling bytes held a call slot indefinitely; `net.py` ends each response 30 s after it began, as a timeout
-- `T-P-1` done 2026-12-23 · on 0.1.0~ynh2 at `6909c51`, nothing to autoremove: backup, remove, restore; the MCP token kept, a new Tandoor token; `sandbox` 23 of 23, `mcp-token` 4 of 4, `live-tandoor` 8 of 8, `gateway` 8 of 8, with no panel action and no `whoopy mcp update`. The 2026-12-18 run had failed on B-P-5. Still by hand, as the tier-4 check `backup-restore`
+- `T-P-1` done 2026-12-23 · on 0.1.0~ynh2 at `6909c51`, nothing to autoremove: backup, remove, restore; the MCP token kept, a new Tandoor token; `sandbox` 23 of 23, `mcp-token` 4 of 4, `live-tandoor` 8 of 8, `gateway` 8 of 8, with no panel action and no gateway update. The 2026-12-18 run had failed on B-P-5. Still by hand, as the tier-4 check `backup-restore`
 - `B-P-5` fixed 2026-12-23 · a restore brought back the Tandoor token the removal deleted, so Tandoor answered 403; `restore` now makes a new one, as `install` does, and keeps the MCP token
 - `B-P-1` fixed 2026-12-17 · the linter refused `style = "warning"` on `main.mcp.new_token`; the button is `danger`, the panel check passes
-- `T-M-3` done 2026-12-13 · automated as the check `gateway`: through Whoopy, no key gets 401, a key lists the seven tools as `tandoor-<tool>` with the trained descriptions, a search reaches Tandoor, no wake
+- `T-M-3` done 2026-12-13 · automated as the check `gateway`: through the gateway, no key gets 401, a key lists the seven tools as `tandoor-<tool>` with the trained descriptions, a search reaches Tandoor, no wake
 - `T-M-2` done 2026-12-13 · automated as the check `live-tandoor`: a test recipe added with a photo from Wikimedia through two redirects in 2 s, read back, found, its import keyword and new foods deleted with it
-- `T-M-1` done 2026-12-13 · automated as the check `offline`: the server against a stand-in Tandoor, the recipe in the zip it imports equal to the skill's `native()` of the answer
-- `F-M-1` closed 2026-12-13 · the seven tools on 0.1.0~ynh1, at Whoopy's `/mcp/tandoor` for every key; Python standard library with pinned copies of the skill's `move.py` and `mcp-tools.json`; `add_recipe` through Tandoor's own import of the skill's zip, not the recipe API (one code path with the hand upload, photo included); fetches IPv4 only, as IPv6 attempts hung 30 s each in the sandbox
+- `T-M-1` done 2026-12-13 · automated as the check `offline`: the server against a stand-in Tandoor, the recipe in the zip it imports equal to `move.native()` of the answer
+- `F-M-1` closed 2026-12-13 · the seven tools on 0.1.0~ynh1, behind the MCP gateway for every key; Python standard library, the web moves in `move.py`; `add_recipe` through Tandoor's own import of a recipe zip, not the recipe API (one code path with a hand upload, photo included); fetches IPv4 only, as IPv6 attempts hung 30 s each in the sandbox

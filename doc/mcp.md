@@ -74,7 +74,7 @@ Adds each recipe to Tandoor, in the compact format, and answers one line per
 recipe with its address in Tandoor. The recipe's photo is the public address
 in its `image` field, or the one on its source page when it has none.
 Tandoor's own import does the work, so the recipe gets its keywords, units
-and foods as an upload of the skill's zip would.
+and foods as a recipe zip uploaded by hand would.
 
 Two entries add nothing and only answer: `{"skip": reason}` says why a
 recipe is not added, and `{"choose": [titles], "cut": [titles]}` asks which
