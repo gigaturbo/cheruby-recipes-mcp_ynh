@@ -70,7 +70,7 @@ The tools themselves are for an AI agent, through an MCP client.
 
 ## Latest release
 
-**0.2.0** (2026-12-23). See the [changelog](CHANGELOG.md) for what changed.
+**0.3.0** (2026-12-23). See the [changelog](CHANGELOG.md) for what changed.
 
 ## License
 

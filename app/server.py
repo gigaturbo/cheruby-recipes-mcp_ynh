@@ -21,7 +21,7 @@ import net
 import tandoor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "0.1.0"
+VERSION = "0.3.0"
 MIN_TOKEN = 32
 BODY_LIMIT = 2**20
 # The newest first; an unknown version asked for gets the newest.
