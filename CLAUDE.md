@@ -91,5 +91,5 @@ Any page this app grows (a status page, a settings page) follows the
 
 The whole repository ships except `CLAUDE.md` and `BACKLOG.md`. Backup
 holds `app/` and the unit; the secrets travel in the app settings. A
-restore makes no new Tandoor token: the old one is still in Tandoor's
-database.
+restore makes a new Tandoor token, since the removal deleted the old one
+from Tandoor's database. The MCP token is kept.

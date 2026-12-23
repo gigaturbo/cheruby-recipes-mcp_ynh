@@ -13,14 +13,6 @@ web, as the recipe-tuner model was trained to.
 
 ## Bugs
 
-### B-P-5 · a restore brings back a Tandoor token the removal deleted
-
-`open` `high` `filed 2026-12-18`
-
-`remove` deletes the app's token in Tandoor, and `restore` puts the old value back in the settings without making a new one, so the restored app gets 403 from Tandoor: `status` says "Tandoor a répondu 403" and `search_recipes` is refused until the panel's New Tandoor token is pressed. CI's `package_check` does not catch it, since it never calls Tandoor after the restore.
-
-**Fix:** have `restore` check the restored token against Tandoor and make a new one with `recipes_new_tandoor_token` when Tandoor refuses it (or always), and have the `backup-restore` check call Tandoor after the restore.
-
 ## Features
 
 ### F-M-2 · update a recipe, the shopping list and the meal plan
@@ -59,7 +51,7 @@ The user docs already speak of MCP clients only.
 
 ## Tests
 
-### T-P-1 · backup and restore keep both tokens
+### T-P-1 · backup and restore leave both tokens working
 
 `todo` `playtest` `filed 2026-12-17`
 
@@ -67,7 +59,7 @@ Never run: the package has a backup and a restore, and no check covers them.
 
 The mechanics now run in CI: `package_check` passed backup, remove and restore on a fresh install, Tandoor included, 2026-12-17 at `2184a44`. This test stays for the live app's own tokens, to be turned into a tier-3 disruptive check run at night.
 
-**Do:** the recipe in `cheruby-recipes-mcp-kb`, as the check `backup-restore`.
+**Do:** the recipe in `cheruby-recipes-mcp-kb`, as the check `backup-restore`. Since B-P-5, the MCP token's fingerprint stays the same and the Tandoor token's changes.
 
 2026-12-18 at `9decd5b`, on 0.1.0~ynh1, nothing to autoremove: backup, remove, restore; both token fingerprints the same, but Tandoor refused the restored Tandoor token (403), so `sandbox` failed 22 of 23 and `mcp-token` 3 of 4 (B-P-5). After the panel's New Tandoor token, `sandbox` 23 of 23, `mcp-token` 4 of 4 and `gateway` 8 of 8 with no `whoopy mcp update`.
 
@@ -85,6 +77,7 @@ rules. Delete the recipes after.
 
 ## Closed
 
+- `B-P-5` fixed 2026-12-23 · a restore brought back the Tandoor token the removal deleted, so Tandoor answered 403; `restore` now makes a new one, as `install` does, and keeps the MCP token
 - `B-P-1` fixed 2026-12-17 · the linter refused `style = "warning"` on `main.mcp.new_token`; the button is `danger`, the panel check passes
 - `T-M-3` done 2026-12-13 · automated as the check `gateway`: through Whoopy, no key gets 401, a key lists the seven tools as `tandoor-<tool>` with the trained descriptions, a search reaches Tandoor, no wake
 - `T-M-2` done 2026-12-13 · automated as the check `live-tandoor`: a test recipe added with a photo from Wikimedia through two redirects in 2 s, read back, found, its import keyword and new foods deleted with it

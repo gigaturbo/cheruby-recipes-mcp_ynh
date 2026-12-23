@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0~ynh2 (2026-12-23)
+
+- [x] **FIX** a restore makes a new Tandoor token, so the restored app is no longer refused by Tandoor
+
 ## 0.1.0~ynh1 (2026-12-13)
 
 - [x] **FEAT** search_recipes, get_recipe and list_keywords read Tandoor
