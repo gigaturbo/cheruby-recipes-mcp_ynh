@@ -32,6 +32,14 @@ One line per tool call, with no token in it:
 sudo journalctl -u cheruby-recipes-mcp
 ```
 
+A `find_recipes` call that found nothing ends its line with `empty`
+instead of `ok`. Many of them on ordinary dish names mean the search engine
+is blocking the server. To count them:
+
+```bash
+sudo journalctl -u cheruby-recipes-mcp -o cat | grep -c '^find_recipes .* empty '
+```
+
 ## Files
 
 The code and `recipes.env`, the tokens (root only), are in

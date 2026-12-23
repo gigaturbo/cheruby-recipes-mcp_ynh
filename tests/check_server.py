@@ -12,6 +12,7 @@ and that a page sent a byte at a time ends at the deadline.
 
 call() is shared with tests/live/. Prints one line per check, exits 1 if any fails.
 """
+import contextlib
 import http.server
 import io
 import json
@@ -28,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "app"))
 import move  # noqa: E402
 import net  # noqa: E402
+import server  # noqa: E402
 
 TOKEN = "t" * 47 + "x"
 TANDOOR_TOKEN = "tda_stand_in"
@@ -239,7 +241,7 @@ def checks(port, stand):
 
 
 def unit_checks():
-    """net.py alone: the address judge, and a redirect from an allowed host to loopback."""
+    """In-process: net.py's address judge, redirect and deadline, and the journal line of a search."""
     for address, ok in (("127.0.0.1", False), ("10.1.2.3", False), ("192.168.1.5", False), ("172.16.0.1", False),
                         ("169.254.169.254", False), ("100.64.0.1", False), ("0.0.0.0", False), ("::1", False),
                         ("::ffff:127.0.0.1", False), ("fe80::1", False), ("fd00::1", False), ("224.0.0.1", False),
@@ -270,6 +272,17 @@ def unit_checks():
         net.public, net.DEADLINE = judge, 30
         first.shutdown()
         second.shutdown()
+    run = move.run
+    try:
+        for what, printed, outcome in (("only its query headers", "## tarte\n## flan", " empty "),
+                                       ("a recipe", "## tarte\n1. Tarte | x\n   https://x.fr\n## flan", " ok ")):
+            move.run, journal = (lambda _, printed=printed: printed), io.StringIO()
+            with contextlib.redirect_stdout(journal):
+                server.answer(None, {"method": "tools/call", "params": {"name": "find_recipes",
+                                                                        "arguments": {"queries": ["tarte", "flan"]}}})
+            yield f"a search printing {what} is journaled {outcome.strip()}", outcome in journal.getvalue()
+    finally:
+        move.run = run
 
 
 def main():

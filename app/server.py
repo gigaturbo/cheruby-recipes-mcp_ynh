@@ -107,6 +107,9 @@ def answer(store, msg):
             text, failed, outcome = f"ERREUR : {e}", True, "refused"
         except Exception as e:  # a bug: the client still gets an answer, the journal the type
             text, failed, outcome = "ERREUR : erreur interne du serveur", True, f"crashed {e.__class__.__name__}"
+    # Query headers alone: no recipe found, or the search engine blocked the server (F-M-4 counts these).
+    if name == "find_recipes" and outcome == "ok" and all(l.startswith("## ") for l in text.splitlines()):
+        outcome = "empty"
     print(f"{name} {brief(args)} {outcome} {time.monotonic() - start:.1f}s", flush=True)
     return {"result": {"content": [{"type": "text", "text": text}], "isError": failed}}
 

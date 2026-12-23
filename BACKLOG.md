@@ -26,23 +26,12 @@ The shopping list and the meal plan are left out: they need no house rule,
 so a model needs no training to drive them. If they come, they go to a
 server of their own, which keeps the trained prompt unchanged.
 
-### F-M-3 · log the searches that come back empty
-
-`todo` `small` `filed 2026-12-23`
-
-`find_recipes` asks DuckDuckGo lite, which answers a server it sees too
-often with a CAPTCHA (frequent on the server this runs on, see the kb). A
-block prints the query headers with nothing under them, the same as a
-query that found no recipe, so nothing shows how often it happens.
-
-**Do:** in `server.py`, a journal line when every query of a `find_recipes`
-call comes back empty. A few weeks of it decide F-M-4.
-
 ### F-M-4 · take the search results from a local SearXNG when there is one
 
-`todo` `medium` `filed 2026-12-23` `needs: F-M-3`
+`todo` `medium` `filed 2026-12-23`
 
-Only if F-M-3 shows frequent blocks. `move.py` asks SearXNG for
+Only if the journal shows frequent blocks: count the `empty` searches
+(`doc/ADMIN.md`) after a few weeks. `move.py` asks SearXNG for
 the result addresses when the server sets its address, and DuckDuckGo lite
 otherwise or when SearXNG answers nothing, so the tools never need
 SearXNG to work. The printed lines stay as they are: they come
@@ -67,6 +56,7 @@ recipes after.
 
 ## Closed
 
+- `F-M-3` done 2026-12-23 · the journal line of a `find_recipes` call that printed only its query headers ends `empty`, not `ok`; a block and a search with no recipe look the same there
 - `F-P-1` done 2026-12-23 · 0.2.0~ynh1 stands alone: the tool texts spell out the compact format, the package is the source of `move.py` and `mcp-tools.json` (the skill copies them), the checks runner in `tests/tools/`, the tier-4 steps in `tests/manual.md` and this server's part in the kb, `gateway` a tier-4 check run from the kb, `pinned` gone, no private project or author data in the tree; history kept, as no commit holds author data; CI on each covered push
 - `B-M-1` fixed 2026-12-23 · urllib's timeout restarted at every read, so a site trickling bytes held a call slot indefinitely; `net.py` ends each response 30 s after it began, as a timeout
 - `T-P-1` done 2026-12-23 · on 0.1.0~ynh2 at `6909c51`, nothing to autoremove: backup, remove, restore; the MCP token kept, a new Tandoor token; `sandbox` 23 of 23, `mcp-token` 4 of 4, `live-tandoor` 8 of 8, `gateway` 8 of 8, with no panel action and no gateway update. The 2026-12-18 run had failed on B-P-5. Still by hand, as the tier-4 check `backup-restore`

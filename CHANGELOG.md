@@ -4,6 +4,7 @@
 
 - [x] **FEAT** read_page and pick_recipes read a page the site refuses from its last whole copy in the Wayback Machine
 - [x] **FIX** the web tools read the recipe sites that refuse a bare `Mozilla/5.0`, Allrecipes among them, under an honest name
+- [x] **FEAT** the journal marks a find_recipes call that found nothing as `empty`
 
 ## 0.2.0~ynh1 (2026-12-23)
 
