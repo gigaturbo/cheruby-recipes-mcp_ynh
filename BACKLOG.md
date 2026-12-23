@@ -21,32 +21,6 @@ The first Tandoor tool server only searches, reads and adds recipes. A new
 tool is a new prompt: the model is trained on it first, then it is added to
 `app/mcp-tools.json`.
 
-### F-P-1 · a first public version that stands alone
-
-`todo` `medium` `filed 2026-12-18`
-
-The repository is private and still leans on this server: the tool
-descriptions name the `tandoor-recipe` skill, `app/mcp-tools.json` and
-`app/move.py` are pinned copies of that skill, and `CLAUDE.md`, the tests
-(`tests/live/gateway.py`, `check_pinned.py`) and the CI comment name Whoopy.
-The user docs already speak of MCP clients only.
-
-**Do**, before the repository goes public:
-
-- **Stand alone:** the tool texts describe the compact format themselves,
-  without naming the skill, and the package owns `mcp-tools.json` and
-  `move.py` (the skill copies from it, or the pin goes). The texts are the
-  trained prompt, so the change goes through recipe-tuner first, as in F-M-2.
-- **No other project named:** the gateway check moves to Whoopy's own tests,
-  and `CLAUDE.md`, `BACKLOG.md`, `CHANGELOG.md` and the workflow speak of MCP
-  clients.
-- **Check every file** against the author-data rule (no name, machine, path
-  or address), then **rewrite the history**: commit messages and old file
-  contents that name other projects or this server, before the first push to
-  a public remote.
-- **Cut the first public version** from that state, and switch the CI to
-  every push (the TODO item on going public).
-
 ### F-M-3 · log the searches that come back empty
 
 `todo` `small` `filed 2026-12-23`
@@ -88,6 +62,7 @@ recipes after.
 
 ## Closed
 
+- `F-P-1` done 2026-12-23 · 0.2.0~ynh1 stands alone: the tool texts spell out the compact format, the package is the source of `move.py` and `mcp-tools.json` (the skill copies them), the checks runner in `tests/tools/`, the tier-4 steps in `tests/manual.md` and this server's part in the kb, `gateway` a tier-4 check run from the kb, `pinned` gone, no private project or author data in the tree; history kept, as no commit holds author data; CI on each covered push
 - `B-M-1` fixed 2026-12-23 · urllib's timeout restarted at every read, so a site trickling bytes held a call slot indefinitely; `net.py` ends each response 30 s after it began, as a timeout
 - `T-P-1` done 2026-12-23 · on 0.1.0~ynh2 at `6909c51`, nothing to autoremove: backup, remove, restore; the MCP token kept, a new Tandoor token; `sandbox` 23 of 23, `mcp-token` 4 of 4, `live-tandoor` 8 of 8, `gateway` 8 of 8, with no panel action and no gateway update. The 2026-12-18 run had failed on B-P-5. Still by hand, as the tier-4 check `backup-restore`
 - `B-P-5` fixed 2026-12-23 · a restore brought back the Tandoor token the removal deleted, so Tandoor answered 403; `restore` now makes a new one, as `install` does, and keeps the MCP token
