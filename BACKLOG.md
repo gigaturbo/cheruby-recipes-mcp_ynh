@@ -51,18 +51,6 @@ The user docs already speak of MCP clients only.
 
 ## Tests
 
-### T-P-1 · backup and restore leave both tokens working
-
-`todo` `playtest` `filed 2026-12-17`
-
-Never run: the package has a backup and a restore, and no check covers them.
-
-The mechanics now run in CI: `package_check` passed backup, remove and restore on a fresh install, Tandoor included, 2026-12-17 at `2184a44`. This test stays for the live app's own tokens, to be turned into a tier-3 disruptive check run at night.
-
-**Do:** the recipe in `cheruby-recipes-mcp-kb`, as the check `backup-restore`. Since B-P-5, the MCP token's fingerprint stays the same and the Tandoor token's changes.
-
-2026-12-18 at `9decd5b`, on 0.1.0~ynh1, nothing to autoremove: backup, remove, restore; both token fingerprints the same, but Tandoor refused the restored Tandoor token (403), so `sandbox` failed 22 of 23 and `mcp-token` 3 of 4 (B-P-5). After the panel's New Tandoor token, `sandbox` 23 of 23, `mcp-token` 4 of 4 and `gateway` 8 of 8 with no `whoopy mcp update`.
-
 ### T-M-4 · local-model clients add a recipe from a URL
 
 `todo` `playtest` `filed 2026-11-06`
@@ -77,6 +65,7 @@ rules. Delete the recipes after.
 
 ## Closed
 
+- `T-P-1` done 2026-12-23 · on 0.1.0~ynh2 at `6909c51`, nothing to autoremove: backup, remove, restore; the MCP token kept, a new Tandoor token; `sandbox` 23 of 23, `mcp-token` 4 of 4, `live-tandoor` 8 of 8, `gateway` 8 of 8, with no panel action and no `whoopy mcp update`. The 2026-12-18 run had failed on B-P-5. Still by hand, as the tier-4 check `backup-restore`
 - `B-P-5` fixed 2026-12-23 · a restore brought back the Tandoor token the removal deleted, so Tandoor answered 403; `restore` now makes a new one, as `install` does, and keeps the MCP token
 - `B-P-1` fixed 2026-12-17 · the linter refused `style = "warning"` on `main.mcp.new_token`; the button is `danger`, the panel check passes
 - `T-M-3` done 2026-12-13 · automated as the check `gateway`: through Whoopy, no key gets 401, a key lists the seven tools as `tandoor-<tool>` with the trained descriptions, a search reaches Tandoor, no wake
