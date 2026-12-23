@@ -7,7 +7,8 @@
 
 search: per query, up to six recipe pages found on DuckDuckGo, each with its
 rating, review count, total time, ingredient count, photo, ingredients and URL.
-read: the page's text, one block per line, without the readers' comments.
+read: the page's text, one block per line, without the readers' comments; a
+page the site refuses (403, 429) is read from its Wayback Machine copy.
 pick: the text of each page picked, under a `## <url>` line.
 pack: the zip of each recipe of the answer, written in the current folder,
 with its path and contents; or SKIP, CHOOSE and NO IMAGE lines.
@@ -22,10 +23,12 @@ import bisect, concurrent.futures, html, io, json, os, re, sys, urllib.parse, ur
 
 MAX_CHARS = 20000
 MIN_TEXT = 700  # just under the shortest page text the model was trained on, header lines aside
+# An honest name: recipe sites refuse a bare "Mozilla/5.0" more often, Dotdash Meredith's with a 402.
+AGENT = "tandoor-recipe-import/1.0"
 
 def get(url, timeout=30):
     """The page as text, decoded by its BOM, else its header's charset, else its <meta>'s, else UTF-8."""
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         data, charset = response.read(), response.headers.get_content_charset()
     meta = re.search(rb"<meta[^>]{0,500}charset=[\"']?([\w-]+)", data, re.I)  # bounded: an unclosed tag must not scan the page
@@ -86,8 +89,26 @@ def clean(page):
     return f"photo: {photo}\n{text}"[:MAX_CHARS]
 
 def read(url):
+    page = refused = None
     try:
-        text = clean(get(url))
+        page = get(url)
+    except Exception as e:
+        refused = e
+    if getattr(refused, "code", None) in (403, 429):
+        # A refused page is read from its last Wayback Machine copy the site served whole: the archive's own
+        # copies of a refusing site are often refusals too. The raw copy (id_) has no archive toolbar, and is
+        # printed as any page, without its date, which the model was never shown.
+        query = urllib.parse.urlencode({"url": url, "filter": "statuscode:200", "limit": -1, "fl": "timestamp"})
+        try:
+            stamp = get("https://web.archive.org/cdx/search/cdx?" + query, 20).strip()
+            if stamp.isdigit():
+                page = get(f"https://web.archive.org/web/{stamp}id_/{url}")
+        except Exception:
+            pass
+    if page is None:
+        return f"ERREUR : page inaccessible ({refused})"
+    try:
+        text = clean(page)
     except Exception as e:
         return f"ERREUR : page inaccessible ({e})"
     # A bot check or a page built by script leaves the header lines and a few words.
@@ -205,7 +226,7 @@ def bundle(R):
             if not src:
                 raise ValueError("la page n'a pas de photo")
         if src.startswith("http"):
-            image = urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0"}),
+            image = urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": AGENT}),
                                            timeout=30).read()
         else:
             image = open(src, "rb").read()
