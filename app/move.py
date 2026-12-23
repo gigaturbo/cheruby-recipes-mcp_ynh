@@ -21,13 +21,26 @@ The page text must stay identical to clean() in the recipe-tuner project, and
 the search lines to what it recorded: a model is trained on them.
 Standard library only.
 """
-import concurrent.futures, html, io, json, os, re, sys, urllib.parse, urllib.request, zipfile
+import bisect, concurrent.futures, html, io, json, os, re, sys, urllib.parse, urllib.request, zipfile
 
 MAX_CHARS = 20000
+MIN_TEXT = 700  # just under the shortest page text the model was trained on, header lines aside
 
 def get(url, timeout=30):
+    """The page as text, decoded by its BOM, else its header's charset, else its <meta>'s, else UTF-8."""
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "ignore")
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        data, charset = response.read(), response.headers.get_content_charset()
+    meta = re.search(rb"<meta[^>]{0,500}charset=[\"']?([\w-]+)", data, re.I)  # bounded: an unclosed tag must not scan the page
+    boms = ((b"\xef\xbb\xbf", "utf-8-sig"), (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16"))
+    charset = next((name for bom, name in boms if data.startswith(bom)), None) or charset or (meta and meta.group(1).decode()) or "utf-8"
+    # Browsers read these labels as windows-1252, which is what the sites using them mostly write.
+    if charset.lower() in ("iso-8859-1", "latin-1", "latin1", "us-ascii", "ascii"):
+        charset = "cp1252"
+    try:
+        return data.decode(charset, "ignore")
+    except LookupError:
+        return data.decode("utf-8", "ignore")
 
 # Pictures some sites serve in place of a recipe photo: the same file on every page.
 PLACEHOLDER = re.compile(r"recette-de-cuisine\.jpg|placeholder-img|/default/default[-.]|il-cucchiaio-dargento|"
@@ -49,7 +62,21 @@ def clean(page):
     found = re.search(r'"recipeIngredient"\s*:\s*(\[(?:[^\]"]|"(?:[^"\\]|\\.)*")*\])', page)
     ingredients = json.loads(found.group(1), strict=False) if found else []
     ingredients = " ; ".join(filter(None, (" ".join(html.unescape(str(i)).split()) for i in ingredients)))
-    page = re.sub(r"(?is)<(script|style|noscript|svg|nav|header|footer|aside|form|iframe)\b.*?</\1>", " ", page)
+    # A hidden block runs from its opening tag to the next closing tag of its name; an unclosed one stays.
+    # Never a lazy regex here: it rescans the rest of the page for every unclosed tag.
+    hidden = "script|style|noscript|svg|nav|header|footer|aside|form|iframe"
+    ends = {}
+    for tag in re.finditer(rf"(?i)</({hidden})>", page):
+        ends.setdefault(tag.group(1).lower(), []).append(tag.start())
+    kept, pos = [], 0
+    for tag in re.finditer(rf"(?i)<({hidden})\b", page):
+        starts = ends.get(tag.group(1).lower(), [])
+        i = bisect.bisect_left(starts, tag.end())
+        if tag.start() < pos or i == len(starts):
+            continue
+        kept += [page[pos:tag.start()], " "]
+        pos = starts[i] + len(tag.group(1)) + 3
+    page = "".join(kept) + page[pos:]
     page = re.sub(r"(?i)<(br|/p|/li|/h\d|/div|/tr|/dt|/dd)\b[^>]*>", "\n", page)
     text = html.unescape(re.sub(r"<[^>]+>", " ", page))
     text = re.sub(r"[ \t\r\f\v\xa0]+", " ", text)
@@ -63,9 +90,12 @@ def clean(page):
 
 def read(url):
     try:
-        return clean(get(url))
+        text = clean(get(url))
     except Exception as e:
         return f"ERREUR : page inaccessible ({e})"
+    # A bot check or a page built by script leaves the header lines and a few words.
+    body = re.sub(r"\A(?:(?:photo|recipeYield|recipeIngredient): [^\n]*\n)+", "", text)
+    return text if len(body) >= MIN_TEXT else "ERREUR : page sans texte"
 
 def recipe(url):
     """The page's schema.org Recipe object, or None."""
