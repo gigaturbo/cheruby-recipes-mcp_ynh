@@ -13,13 +13,18 @@ trained on these tools calls them.
 
 ## Features
 
-### F-M-2 · update a recipe, the shopping list and the meal plan
+### F-M-2 · update a recipe in Tandoor
 
-`todo` `medium` `filed 2026-11-06`
+`todo` `medium` `filed 2026-11-06` `target: recipes-v2`
 
-The first Tandoor tool server only searches, reads and adds recipes. A new
-tool is a new prompt: the model is trained on it first, then it is added to
-`app/mcp-tools.json`.
+The first Tandoor tool server only searches, reads and adds recipes, so
+fixing a recipe or bringing an old one to the house rules leaves a
+duplicate. A new tool is a new prompt: the model is trained on it first,
+with its second version, then it is added to `app/mcp-tools.json`.
+
+The shopping list and the meal plan are left out: they need no house rule,
+so a model needs no training to drive them. If they come, they go to a
+server of their own, which keeps the trained prompt unchanged.
 
 ### F-M-3 · log the searches that come back empty
 
