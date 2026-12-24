@@ -39,7 +39,7 @@ constraints and this server's part of the manual checks are in the
   installed app: its sandbox and tokens, and a recipe added to the live
   Tandoor, with what they share in `tests/live/_live.py`.
   `tests/manual.md`: the steps of each tier-4 check. `tests/tools/`: a copy
-  of the testing skill's runner, which the check `tools` compares.
+  of the app-testing skill's runner, which the check `tools` compares.
 
 ## Architecture
 
